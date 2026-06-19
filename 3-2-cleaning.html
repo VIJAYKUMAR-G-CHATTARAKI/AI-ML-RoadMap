@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Data cleaning &amp; missing values · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 3 · Data &amp; preprocessing</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 3 · Lesson 2</span>
+      <h1>Data cleaning &amp; missing values</h1>
+      <p class="lead">Real data is messy. Cleaning it is unglamorous but decisive — a clean dataset with a simple model beats a dirty dataset with a fancy one every time.</p>
+
+      <h2>The usual suspects</h2>
+      <p>When you get a new dataset, expect some mix of these problems:</p>
+      <ul>
+        <li><strong>Missing values</strong> — empty cells (blank, <span class="inline">NaN</span>, "N/A", -1, 999).</li>
+        <li><strong>Duplicates</strong> — the same row recorded twice.</li>
+        <li><strong>Wrong types</strong> — numbers stored as text, dates stored as strings.</li>
+        <li><strong>Inconsistent categories</strong> — "NYC", "New York", "new york " all meaning the same thing.</li>
+        <li><strong>Outliers &amp; impossible values</strong> — an age of 999, a negative price.</li>
+      </ul>
+
+      <h2>Missing values: find them first</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">find_missing.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import pandas as pd
+import numpy as np
+
+df = pd.DataFrame({
+    "age":    [25, np.nan, 37, 29, np.nan, 41],
+    "city":   ["NYC", "LA", None, "NYC", "LA", "NYC"],
+    "salary": [50000, 62000, 58000, np.nan, 71000, 90000],
+})
+
+print(df.isnull().sum())          # count of missing per column
+print(df.isnull().mean() * 100)   # PERCENT missing per column</code></pre>
+      </div>
+      <p>Always check the <em>percentage</em> missing, not just the count — it drives your strategy.</p>
+
+      <h2>Three ways to handle missing values</h2>
+      <table class="tbl">
+        <tr><th>Strategy</th><th>When to use it</th><th>Risk</th></tr>
+        <tr><td><strong>Drop rows</strong></td><td>Very few rows affected (&lt; ~5%)</td><td>Throws away data; bad if missingness is widespread</td></tr>
+        <tr><td><strong>Drop the column</strong></td><td>The column is mostly empty (e.g. &gt; 50% missing) or useless</td><td>Loses a potentially useful feature</td></tr>
+        <tr><td><strong>Impute (fill in)</strong></td><td>Most cases — you want to keep the rows</td><td>Invents values; can distort if done carelessly</td></tr>
+      </table>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">handle_missing.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python"># Impute numeric columns with the MEDIAN (robust to outliers)
+df["age"] = df["age"].fillna(df["age"].median())
+df["salary"] = df["salary"].fillna(df["salary"].median())
+
+# Impute a categorical column with the MODE (most common value)
+df["city"] = df["city"].fillna(df["city"].mode()[0])
+
+# OR drop rows that still have any missing value
+# df = df.dropna()
+
+# OR drop a column that is mostly empty
+# df = df.drop(columns=["mostly_empty_column"])
+
+print(df.isnull().sum())   # should now be all zeros</code></pre>
+      </div>
+      <div class="note"><b>Why median over mean for imputation?</b> The median isn't dragged around by outliers, so filling with it is safer on skewed data (incomes, prices). Use the <strong>mode</strong> for categories. For more advanced work, scikit-learn's <span class="inline">SimpleImputer</span> does the same inside a pipeline (Lesson 3.5).</p></div>
+      <div class="note"><b>Sometimes "missing" is informative.</b> If a "date_cancelled" field is empty because the customer never cancelled, that emptiness is a signal — consider adding a boolean flag column like <span class="inline">was_cancelled</span> before filling, so the model can use it.</div>
+
+      <h2>Duplicates</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">duplicates.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">print(df.duplicated().sum())     # how many duplicate rows
+df = df.drop_duplicates()        # remove exact duplicate rows</code></pre>
+      </div>
+      <div class="note"><b>Duplicates are dangerous in ML</b> beyond just inflating counts: if the same row ends up in both your training and test sets, the model "sees the answer" and your test score is fake. Clean duplicates <em>before</em> splitting.</div>
+
+      <h2>Wrong data types</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">types.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">df = pd.DataFrame({"price": ["10", "20", "30"], "date": ["2024-01-05", "2024-02-10", "2024-03-01"]})
+print(df.dtypes)   # both are 'object' (text) -- not useful yet
+
+df["price"] = df["price"].astype(float)        # text -> number
+df["date"] = pd.to_datetime(df["date"])        # text -> real dates
+print(df.dtypes)
+
+# now you can do math and extract date parts
+df["month"] = df["date"].dt.month</code></pre>
+      </div>
+
+      <h2>Inconsistent categories</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">categories.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">s = pd.Series(["NYC", "nyc ", "New York", "NYC", " la"])
+
+# standardise: strip spaces and lowercase
+clean = s.str.strip().str.lower()
+
+# map variants to one canonical label
+clean = clean.replace({"new york": "nyc", "la": "los angeles"})
+print(clean.value_counts())</code></pre>
+      </div>
+
+      <h2>Impossible values &amp; outliers</h2>
+      <p>Use domain sense: an age of 999 or a negative quantity is an error, not an outlier. Inspect with <span class="inline">df.describe()</span> (min/max reveal these instantly), then decide to fix, cap, or remove. Genuine extreme values (a real luxury home) are different — see the statistics lesson for the difference. A simple cap:</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">outliers.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python"># replace impossible ages with the median; cap salaries at the 99th percentile
+df.loc[df["age"] &gt; 120, "age"] = df["age"].median()
+
+cap = df["salary"].quantile(0.99)
+df.loc[df["salary"] &gt; cap, "salary"] = cap   # "winsorising"</code></pre>
+      </div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Start with <span class="inline">df.isnull().sum()</span> and <span class="inline">df.describe()</span> — they reveal most problems in seconds.</li>
+          <li>Missing values: drop (if rare), drop column (if mostly empty), or <strong>impute</strong> (median for numbers, mode for categories).</li>
+          <li>Remove duplicates <strong>before splitting</strong>, or your test score will be inflated.</li>
+          <li>Fix types with <span class="inline">astype</span> / <span class="inline">to_datetime</span>; standardise messy text categories with <span class="inline">str.strip().str.lower()</span> + <span class="inline">replace</span>.</li>
+          <li>Use domain knowledge to catch impossible values; cap or fix outliers thoughtfully.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>How do you find the percentage of missing values per column?</li>
+          <li>When would you impute with the median vs the mode?</li>
+          <li>Why must you remove duplicates before splitting into train/test?</li>
+          <li>An "age" column has a value of 999. Is that an outlier or an error — and how would you decide?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="3-2-cleaning.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

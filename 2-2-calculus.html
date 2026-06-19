@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Calculus &amp; gradients · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 2 · Math for ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 2 · Lesson 2</span>
+      <h1>Calculus &amp; gradients</h1>
+      <p class="lead">You don't need to integrate anything. You need one idea: the <strong>derivative</strong> — the slope of a function — because that's how models know which way to adjust to get better.</p>
+
+      <h2>The derivative = rate of change = slope</h2>
+      <p>A <strong>derivative</strong> answers: "if I nudge the input a tiny bit, how much does the output change, and in which direction?" That's just the <em>slope</em> of the function at a point.</p>
+      <ul>
+        <li>Positive slope → output goes <em>up</em> as input increases.</li>
+        <li>Negative slope → output goes <em>down</em> as input increases.</li>
+        <li>Zero slope → a flat spot: a peak, a valley, or a plateau.</li>
+      </ul>
+      <div class="analogy"><b>Analogy.</b> You're hiking and want the lowest point in a valley. The derivative is the steepness and direction of the ground right under your feet. If it slopes down to your left, you step left. At the very bottom, the ground is flat (slope = 0).</div>
+
+      <h3>A concrete example</h3>
+      <p>For <span class="inline">f(x) = x²</span>, the derivative is <span class="inline">f'(x) = 2x</span> (the "power rule": bring the exponent down, subtract one). So:</p>
+      <ul>
+        <li>At <span class="inline">x = 3</span>, slope = <span class="inline">2 × 3 = 6</span> (steep, going up).</li>
+        <li>At <span class="inline">x = 0</span>, slope = <span class="inline">0</span> (the bottom of the parabola).</li>
+        <li>At <span class="inline">x = −2</span>, slope = <span class="inline">−4</span> (going down).</li>
+      </ul>
+      <p>You can also estimate a derivative numerically — nudge x by a tiny amount and measure the change:</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">derivative.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">def f(x):
+    return x ** 2
+
+def slope(f, x, h=1e-6):
+    return (f(x + h) - f(x)) / h    # "rise over run" with a tiny run
+
+print(slope(f, 3))    # ~6.0
+print(slope(f, 0))    # ~0.0
+print(slope(f, -2))   # ~-4.0</code></pre>
+      </div>
+
+      <h2>Partial derivatives — many inputs at once</h2>
+      <p>Real models depend on thousands of numbers (weights), not one. A <strong>partial derivative</strong> measures the slope with respect to <em>one</em> variable while holding the others fixed — "if I wiggle just this one weight, how does the error change?"</p>
+      <p>For <span class="inline">f(x, y) = x² + y²</span>: the partial with respect to x is <span class="inline">2x</span>; with respect to y is <span class="inline">2y</span>. You treat the other variable as a constant.</p>
+
+      <h2>The gradient — the master direction</h2>
+      <p>The <strong>gradient</strong> (written <span class="inline">∇</span>) is simply <em>all the partial derivatives collected into a vector</em>. It points in the direction of <strong>steepest increase</strong> of the function.</p>
+      <p>So to <em>decrease</em> a function (which is what training does to error), you step in the <strong>opposite</strong> direction of the gradient. That one sentence is the entire principle of how models learn — formalised in Lesson 2.5.</p>
+      <div class="key"><b>The chain that makes ML work:</b> error is a function of the model's weights → the gradient tells us how the error changes with each weight → step each weight opposite its gradient → error goes down → repeat. Learning = following the negative gradient downhill.</div>
+
+      <h2>The chain rule — and why it <em>is</em> backpropagation</h2>
+      <p>Often functions are nested: <span class="inline">f(g(x))</span>. The <strong>chain rule</strong> says the derivative of the whole is the product of the derivatives of each layer:</p>
+      <p style="text-align:center"><span class="inline">d/dx f(g(x)) = f'(g(x)) × g'(x)</span></p>
+      <div class="analogy"><b>Analogy.</b> Gears. If gear A turns gear B which turns gear C, the speed of C relative to A is the product of the two gear ratios. The chain rule multiplies the "ratios" of each nested step.</div>
+      <p>A neural network is functions nested inside functions (layer after layer). To find how the final error depends on a weight buried deep in the network, you multiply the local slopes back through every layer. That backward multiplication <em>is</em> <strong>backpropagation</strong> (Module 5.3). So when you understand the chain rule, you already understand the core of how deep networks train.</p>
+
+      <h2>Putting it together: one gradient-descent step by hand</h2>
+      <p>Minimise <span class="inline">f(x) = x²</span>, starting at <span class="inline">x = 4</span>, with a small step size (learning rate) of <span class="inline">0.1</span>:</p>
+      <table class="tbl">
+        <tr><th>Step</th><th>x</th><th>slope = 2x</th><th>new x = x − 0.1 × slope</th></tr>
+        <tr><td>0</td><td>4.0</td><td>8.0</td><td>4.0 − 0.8 = 3.2</td></tr>
+        <tr><td>1</td><td>3.2</td><td>6.4</td><td>3.2 − 0.64 = 2.56</td></tr>
+        <tr><td>2</td><td>2.56</td><td>5.12</td><td>2.56 − 0.512 = 2.05</td></tr>
+        <tr><td>…</td><td>…</td><td>…</td><td>→ heading toward 0 (the minimum)</td></tr>
+      </table>
+      <p>Each step moves x closer to 0, where the function is smallest. That's gradient descent in miniature — exactly what a model does, just with millions of variables.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>A <strong>derivative</strong> is the slope: how the output changes when you nudge the input.</li>
+          <li>A <strong>partial derivative</strong> is the slope with respect to one variable, others held fixed.</li>
+          <li>The <strong>gradient</strong> bundles all partials into a vector pointing uphill; step the opposite way to go downhill.</li>
+          <li>The <strong>chain rule</strong> multiplies slopes through nested functions — this is literally backpropagation.</li>
+          <li>You won't compute these by hand in practice; frameworks do it. The intuition is what counts.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What is a derivative, in one sentence?</li>
+          <li>For <span class="inline">f(x) = x²</span>, what is the slope at <span class="inline">x = 5</span>?</li>
+          <li>Which direction does the gradient point, and which way do you step to <em>reduce</em> a function?</li>
+          <li>Which calculus rule is the mathematical basis of backpropagation?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="2-2-calculus.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

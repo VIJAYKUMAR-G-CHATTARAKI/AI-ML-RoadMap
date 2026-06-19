@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Regularization &amp; transfer learning · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 5 · Deep Learning</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 5 · Lesson 7</span>
+      <h1>Regularization &amp; transfer learning</h1>
+      <p class="lead">Two skills that separate hobby models from working ones: stopping big networks from overfitting, and standing on the shoulders of models trained on millions of images so you don't have to.</p>
+      <div class="note"><b>About the code here:</b> the PyTorch/torchvision snippets need <span class="inline">pip install torch torchvision</span> (and download pretrained weights), so they aren't run in this sandbox. They follow the current API — run them on your machine.</div>
+
+      <h2>Deep networks overfit easily</h2>
+      <p>With millions of parameters, a neural network can memorise the training set — scoring brilliantly there and failing on new data. Deep learning has its own toolkit for fighting this, on top of the general ideas from Lesson 4.10.</p>
+
+      <h2>The regularization toolkit</h2>
+      <table class="tbl">
+        <tr><th>Technique</th><th>What it does</th></tr>
+        <tr><td><strong>Dropout</strong></td><td>Randomly switches off a fraction of neurons each training step, so the network can't over-rely on any single path. Off automatically at test time.</td></tr>
+        <tr><td><strong>Batch normalization</strong></td><td>Normalises each layer's inputs during training — stabilises and speeds up learning, with a mild regularizing effect.</td></tr>
+        <tr><td><strong>Early stopping</strong></td><td>Stop training when validation loss stops improving, before the model starts memorising.</td></tr>
+        <tr><td><strong>Weight decay (L2)</strong></td><td>Penalises large weights — the same L2 idea as Lesson 4.10, set via the optimizer.</td></tr>
+        <tr><td><strong>Data augmentation</strong></td><td>Create more training data by transforming it: flip, rotate, crop, recolour images. Hugely effective for vision.</td></tr>
+      </table>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">regularization.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import torch.nn as nn
+import torch
+
+# Dropout and batch norm are just layers you add to your network
+net = nn.Sequential(
+    nn.Linear(100, 64),
+    nn.BatchNorm1d(64),   # batch normalization
+    nn.ReLU(),
+    nn.Dropout(0.5),      # drop 50% of neurons during training
+    nn.Linear(64, 10),
+)
+
+# Weight decay (L2) is one argument on the optimizer
+optimizer = torch.optim.Adam(net.parameters(), lr=1e-3, weight_decay=1e-4)
+
+# Data augmentation (vision) lives in the data transforms
+from torchvision import transforms
+augment = transforms.Compose([
+    transforms.RandomHorizontalFlip(),
+    transforms.RandomRotation(10),
+    transforms.ToTensor(),
+])</code></pre>
+      </div>
+
+      <h2>Transfer learning — don't start from scratch</h2>
+      <p>Training a strong image model from zero needs millions of labelled images and serious compute. <strong>Transfer learning</strong> sidesteps that: take a model already trained on a huge dataset (like ImageNet), and adapt it to your problem with a small amount of your own data.</p>
+      <div class="analogy"><b>Analogy.</b> Hiring someone who already knows how to cook and teaching them your restaurant's specific menu, instead of teaching a stranger to cook from nothing. The pretrained model already "knows" edges, textures, and shapes — you just teach it your specific categories.</div>
+      <p>The recipe:</p>
+      <ol>
+        <li><strong>Load a pretrained model</strong> (e.g. ResNet trained on ImageNet).</li>
+        <li><strong>Freeze</strong> its early layers — keep the general visual features it learned.</li>
+        <li><strong>Replace the final layer</strong> with one sized for your number of classes.</li>
+        <li><strong>Train only the new layer</strong> (then optionally fine-tune the rest at a low learning rate).</li>
+      </ol>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">transfer_learning.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python"># requires: pip install torch torchvision
+import torch.nn as nn
+from torchvision import models
+
+# 1. Load a model pretrained on ImageNet
+model = models.resnet18(weights=models.ResNet18_Weights.DEFAULT)
+
+# 2. Freeze all the pretrained layers
+for param in model.parameters():
+    param.requires_grad = False
+
+# 3. Replace the final layer for OUR task (say, 5 classes)
+num_features = model.fc.in_features
+model.fc = nn.Linear(num_features, 5)   # only this layer is trainable
+
+# 4. Train as usual -- only model.fc updates. Tiny dataset, fast, strong results.</code></pre>
+      </div>
+      <div class="key"><b>Why this is a superpower:</b> transfer learning lets you build an excellent image (or text) classifier with a few hundred examples and minutes of training — instead of millions of examples and days. It's how most real-world deep-learning projects actually start. The same idea underlies using pretrained language models in Module 7.</div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Deep nets overfit; fight it with <strong>dropout, batch norm, early stopping, weight decay, and data augmentation</strong>.</li>
+          <li>Dropout and batch norm are just <strong>layers</strong>; weight decay is an <strong>optimizer argument</strong>.</li>
+          <li><strong>Transfer learning</strong> adapts a model pretrained on huge data to your task with little data.</li>
+          <li>Recipe: load pretrained → freeze → replace the final layer → train the new head (then optionally fine-tune).</li>
+          <li>It's the practical default for real vision/NLP projects — rarely train from scratch.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What does dropout do, and is it active at test time?</li>
+          <li>Name three other ways to reduce overfitting in a neural network.</li>
+          <li>Explain transfer learning in one sentence.</li>
+          <li>In the transfer-learning recipe, why do we freeze the early layers?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="5-7-regularization.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

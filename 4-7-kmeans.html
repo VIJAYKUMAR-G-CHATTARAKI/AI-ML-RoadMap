@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>k-Means clustering · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 4 · Classical ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 4 · Lesson 7</span>
+      <h1>k-Means clustering</h1>
+      <p class="lead">Our first <strong>unsupervised</strong> algorithm — no labels, no right answers. k-means discovers natural groupings in data entirely on its own.</p>
+
+      <h2>What unsupervised means here</h2>
+      <p>So far every model had a target <span class="inline">y</span> to learn. Clustering has <strong>no labels</strong> — you give it only the features and ask "what natural groups exist?" Used for customer segmentation, grouping documents, image compression, and exploring unfamiliar data.</p>
+
+      <h2>How k-means works</h2>
+      <p>You choose <strong>k</strong> (how many clusters). The algorithm then repeats a simple loop:</p>
+      <ol>
+        <li><strong>Place k centroids</strong> randomly (a centroid is a cluster's centre point).</li>
+        <li><strong>Assign</strong> each data point to its nearest centroid.</li>
+        <li><strong>Move</strong> each centroid to the average position of the points assigned to it.</li>
+        <li><strong>Repeat</strong> steps 2–3 until the centroids stop moving.</li>
+      </ol>
+      <div class="analogy"><b>Analogy.</b> Drop k food trucks randomly in a city. Each resident goes to the nearest truck. Each truck then relocates to the centre of its customers. Repeat, and the trucks drift to the heart of natural neighbourhoods — those are your clusters.</div>
+
+      <h2>Two practical must-knows</h2>
+      <ul>
+        <li><strong>Scaling is required</strong> — k-means is distance-based, just like kNN.</li>
+        <li><strong>You must pick k</strong> — the algorithm won't choose for you. Use the <strong>elbow method</strong>: plot the within-cluster spread (inertia) for several k values and pick the "elbow" where adding more clusters stops helping much.</li>
+      </ul>
+
+      <h2>Mini-project: cluster the iris flowers (verified, offline)</h2>
+      <p>We ignore the species labels and let k-means find groups from the 4 measurements alone, then peek at how its clusters line up.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">project_kmeans.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy as np
+from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+# Features only -- no labels used (this is unsupervised)
+X = load_iris().data
+X_scaled = StandardScaler().fit_transform(X)   # scaling is essential
+
+# Cluster into 3 groups
+km = KMeans(n_clusters=3, random_state=42, n_init=10)
+labels = km.fit_predict(X_scaled)
+
+print("Cluster sizes:", np.bincount(labels))   # how many points per cluster
+print("Inertia:", round(km.inertia_, 1))        # total within-cluster spread
+
+# Elbow method: inertia for k = 1..6 (look for where the drop flattens)
+print("\nElbow check (k -> inertia):")
+for k in range(1, 7):
+    m = KMeans(n_clusters=k, random_state=42, n_init=10).fit(X_scaled)
+    print(f"  k={k} -> {m.inertia_:.1f}")</code></pre>
+      </div>
+      <p><strong>Verified output:</strong> three clusters of sizes [53, 50, 47], total inertia ≈ 139.8. The elbow check shows inertia plunging up to k=3 then flattening — correctly hinting iris has ~3 natural groups (which happen to match its 3 species).</p>
+      <div class="note"><b>Why <span class="inline">n_init=10</span>?</b> k-means' result depends on the random starting centroids, so it runs several times and keeps the best. Always set <span class="inline">n_init</span> (and <span class="inline">random_state</span> for reproducibility).</div>
+
+      <h2>Strengths and weaknesses</h2>
+      <table class="tbl">
+        <tr><th>Strengths</th><th>Weaknesses</th></tr>
+        <tr><td>Fast and scales to large datasets</td><td>You must choose k in advance</td></tr>
+        <tr><td>Simple and widely used</td><td>Assumes round, similar-sized clusters</td></tr>
+        <tr><td>Easy to interpret centroids</td><td>Sensitive to scaling and outliers; random starts vary</td></tr>
+      </table>
+      <p>For oddly-shaped clusters, look at DBSCAN or hierarchical clustering — but k-means is the right first tool to reach for.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>k-means is <strong>unsupervised</strong> — it finds groups with no labels.</li>
+          <li>It loops: assign points to nearest centroid → move centroids to the mean → repeat.</li>
+          <li><strong>Scale your features</strong> and set <span class="inline">n_init</span> + <span class="inline">random_state</span>.</li>
+          <li>Choose <strong>k</strong> with the <strong>elbow method</strong> (or silhouette score).</li>
+          <li>Great for round, similar-sized clusters; use DBSCAN/hierarchical for complex shapes.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What makes clustering "unsupervised"?</li>
+          <li>Describe the k-means loop in your own words.</li>
+          <li>How do you decide how many clusters (k) to use?</li>
+          <li>Why must features be scaled before k-means?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="4-7-kmeans.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

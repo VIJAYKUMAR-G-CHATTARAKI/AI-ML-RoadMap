@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Optimization &amp; gradient descent · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 2 · Math for ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 2 · Lesson 5</span>
+      <h1>Optimization &amp; gradient descent</h1>
+      <p class="lead">This lesson ties the whole module together. <strong>Training a model = minimising its error</strong>, and gradient descent is the algorithm that does it. Understand this and you understand how essentially every model learns.</p>
+
+      <h2>What "learning" actually means</h2>
+      <p>Every model has <strong>parameters</strong> (weights) it can adjust, and a <strong>loss function</strong> that scores how wrong its current predictions are — one number, lower is better. "Learning" is just <strong>finding the parameter values that make the loss as small as possible</strong>. That search is called <strong>optimization</strong>.</p>
+      <div class="analogy"><b>Analogy.</b> The loss function is a landscape of hills and valleys, where altitude = error. The model is a hiker in fog who wants the lowest valley. It can't see the whole map, but it can feel the slope underfoot (the gradient) and keep stepping downhill. That's gradient descent.</div>
+
+      <h2>The gradient descent algorithm</h2>
+      <p>It's a loop of three steps, repeated until the loss stops improving:</p>
+      <ol>
+        <li><strong>Measure the slope</strong> — compute the gradient of the loss with respect to each parameter (which way is uphill?).</li>
+        <li><strong>Step downhill</strong> — nudge each parameter a little in the <em>opposite</em> direction of its gradient.</li>
+        <li><strong>Repeat.</strong></li>
+      </ol>
+      <p>The update rule, the most important equation in machine learning:</p>
+      <p style="text-align:center"><span class="inline">new_parameter = old_parameter − learning_rate × gradient</span></p>
+
+      <h2>The learning rate — the size of each step</h2>
+      <p>The <strong>learning rate</strong> controls how big each downhill step is. It's the most important dial you'll tune:</p>
+      <table class="tbl">
+        <tr><th>Learning rate</th><th>What happens</th></tr>
+        <tr><td>Too small</td><td>Training is painfully slow — tiny steps, takes forever to reach the valley</td></tr>
+        <tr><td>Too large</td><td>Steps overshoot the valley and bounce around — loss jumps up and down, may never settle (diverges)</td></tr>
+        <tr><td>Just right</td><td>Steady, efficient descent to a low loss</td></tr>
+      </table>
+      <div class="analogy"><b>Analogy.</b> Walking down a hill: tiny baby steps get you there eventually but slowly; giant leaps fly past the bottom and up the other side. You want strides matched to the terrain.</div>
+
+      <h2>See it work: gradient descent from scratch</h2>
+      <p>Let's minimise <span class="inline">f(x) = (x − 3)²</span>. We know the answer is <span class="inline">x = 3</span> (where the parabola bottoms out), so we can watch the algorithm find it. Its derivative is <span class="inline">2(x − 3)</span>.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">gradient_descent.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">def loss(x):
+    return (x - 3) ** 2          # we want to minimise this
+
+def gradient(x):
+    return 2 * (x - 3)           # the slope of the loss at x
+
+x = 10.0          # start far from the answer
+lr = 0.1          # learning rate
+
+for step in range(25):
+    g = gradient(x)             # 1. which way is uphill?
+    x = x - lr * g              # 2. step downhill
+    if step % 5 == 0:
+        print(f"step {step:2d}:  x = {x:.4f}   loss = {loss(x):.4f}")
+
+print(f"\nFound minimum near x = {x:.4f}  (true answer: 3)")</code></pre>
+      </div>
+      <p>Run it and you'll watch <span class="inline">x</span> march from 10 toward 3 while the loss melts toward 0. That is exactly what happens when a real model trains — just with millions of parameters instead of one, and the gradient computed by backpropagation.</p>
+
+      <h2>Flavours of gradient descent</h2>
+      <p>The only difference between these is <em>how much data</em> you use to estimate the gradient each step:</p>
+      <table class="tbl">
+        <tr><th>Variant</th><th>Gradient computed on…</th><th>Trade-off</th></tr>
+        <tr><td><strong>Batch GD</strong></td><td>The entire dataset every step</td><td>Accurate but slow/memory-heavy on big data</td></tr>
+        <tr><td><strong>Stochastic GD (SGD)</strong></td><td>One example at a time</td><td>Fast and noisy; the noise can even help escape bad spots</td></tr>
+        <tr><td><strong>Mini-batch GD</strong></td><td>A small batch (e.g. 32–256)</td><td>The practical sweet spot — used in nearly all deep learning</td></tr>
+      </table>
+      <p>Modern optimisers like <strong>Adam</strong> build on mini-batch SGD by also adapting the step size per parameter and adding "momentum" (remembering recent direction to roll through flat spots). You'll use Adam by name in Module 5 — now you know what it's doing under the hood.</p>
+
+      <h2>One honest complication: local minima</h2>
+      <p>A simple bowl-shaped (<strong>convex</strong>) loss has one lowest point, and gradient descent always finds it. Complex models have bumpy landscapes with many valleys — gradient descent might settle in a <strong>local minimum</strong> (a low spot, but not the lowest). In practice, for big neural networks this matters less than you'd fear: there are usually many "good enough" valleys, and tricks like SGD's noise, good learning-rate schedules, and momentum help find one. Don't let the theory scare you — it works remarkably well.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Training = minimising a <strong>loss function</strong> by adjusting parameters — that's optimization.</li>
+          <li>The update rule: <span class="inline">param = param − learning_rate × gradient</span>. Step opposite the slope.</li>
+          <li>The <strong>learning rate</strong> sets step size: too small = slow, too big = overshoots/diverges.</li>
+          <li><strong>Mini-batch SGD</strong> is the practical default; <strong>Adam</strong> adds adaptive steps + momentum.</li>
+          <li>This one algorithm trains linear models, trees' boosting, and billion-parameter neural nets alike.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Write the gradient descent update rule from memory.</li>
+          <li>What goes wrong if the learning rate is far too large?</li>
+          <li>What's the difference between batch, stochastic, and mini-batch gradient descent?</li>
+          <li>In the from-scratch example, why does <span class="inline">x</span> move toward 3 and not away from it?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="2-5-optimization.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

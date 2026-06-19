@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Building networks in PyTorch · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 5 · Deep Learning</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 5 · Lesson 4</span>
+      <h1>Building networks in PyTorch</h1>
+      <p class="lead">PyTorch is the most popular deep-learning framework. It handles the backward pass, GPU acceleration, and ready-made layers — so you write only the forward pass and the training loop.</p>
+      <div class="note"><b>About the code here:</b> PyTorch is a ~2&nbsp;GB install and benefits from a GPU, so these examples aren't run inside this guide's sandbox. They're written against the current PyTorch API and follow the official patterns — install with <span class="inline">pip install torch</span> and run them on your machine (CPU is fine for these small examples).</div>
+
+      <h2>Why use a framework?</h2>
+      <ul>
+        <li><strong>Autograd</strong> — you write the forward pass; PyTorch computes the entire backward pass automatically (the four steps from Lesson 5.3, derived for you).</li>
+        <li><strong>GPU acceleration</strong> — move tensors to a GPU with one line for huge speedups.</li>
+        <li><strong>Prebuilt layers &amp; optimizers</strong> — <span class="inline">nn.Linear</span>, <span class="inline">nn.Conv2d</span>, <span class="inline">Adam</span>, and more, ready to use.</li>
+      </ul>
+
+      <h2>Tensors — NumPy arrays that can use a GPU and track gradients</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">tensors.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import torch
+
+x = torch.tensor([[1.0, 2.0], [3.0, 4.0]])
+print(x.shape)            # torch.Size([2, 2])
+print(x @ x)              # matrix multiply, just like NumPy
+
+# move to GPU if available
+device = "cuda" if torch.cuda.is_available() else "cpu"
+x = x.to(device)</code></pre>
+      </div>
+
+      <h2>Defining a network with <span class="inline">nn.Module</span></h2>
+      <p>You subclass <span class="inline">nn.Module</span>, declare your layers in <span class="inline">__init__</span>, and describe the forward pass in <span class="inline">forward</span>. Here's the XOR network from Lesson 5.3 — same idea, far less code:</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">xor_pytorch.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import torch
+import torch.nn as nn
+
+X = torch.tensor([[0,0],[0,1],[1,0],[1,1]], dtype=torch.float32)
+y = torch.tensor([[0],[1],[1],[0]], dtype=torch.float32)
+
+class XORNet(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.fc1 = nn.Linear(2, 4)   # 2 inputs -> 4 hidden
+        self.fc2 = nn.Linear(4, 1)   # 4 hidden -> 1 output
+
+    def forward(self, x):
+        x = torch.relu(self.fc1(x))
+        x = torch.sigmoid(self.fc2(x))
+        return x
+
+model = XORNet()
+criterion = nn.BCELoss()                          # binary cross-entropy
+optimizer = torch.optim.Adam(model.parameters(), lr=0.05)
+
+# THE TRAINING LOOP -- memorise this pattern; it's the same for every model
+for epoch in range(2000):
+    optimizer.zero_grad()          # 1. reset gradients
+    pred = model(X)                # 2. forward pass
+    loss = criterion(pred, y)      # 3. compute loss
+    loss.backward()                # 4. backprop (autograd does it!)
+    optimizer.step()               # 5. update weights
+    if epoch % 500 == 0:
+        print(f"epoch {epoch}  loss {loss.item():.4f}")
+
+print(model(X).detach().round().ravel())   # ~ [0, 1, 1, 0]</code></pre>
+      </div>
+      <div class="key"><b>Memorise the five-line training loop:</b> <span class="inline">zero_grad → forward → loss → backward → step</span>. It is identical for a 3-neuron toy and a billion-parameter model. Once this is muscle memory, every PyTorch program reads the same.</div>
+
+      <h2>The pieces you'll reuse</h2>
+      <table class="tbl">
+        <tr><th>Piece</th><th>Role</th></tr>
+        <tr><td><span class="inline">nn.Linear(in, out)</span></td><td>A fully-connected layer (the <span class="inline">X @ W + b</span> from Lesson 5.1)</td></tr>
+        <tr><td><span class="inline">nn.ReLU / torch.relu</span></td><td>Activation</td></tr>
+        <tr><td><span class="inline">nn.CrossEntropyLoss / nn.MSELoss</span></td><td>Loss functions</td></tr>
+        <tr><td><span class="inline">torch.optim.Adam</span></td><td>Optimizer</td></tr>
+        <tr><td><span class="inline">DataLoader</span></td><td>Feeds data in mini-batches</td></tr>
+      </table>
+      <div class="note"><b>One common gotcha:</b> always call <span class="inline">optimizer.zero_grad()</span> at the top of each step. PyTorch <em>accumulates</em> gradients by default, so forgetting this makes them pile up across iterations and training breaks.</div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>PyTorch gives you <strong>autograd</strong> (automatic backprop), GPU support, and prebuilt layers.</li>
+          <li><strong>Tensors</strong> are NumPy-like arrays that track gradients and can live on a GPU.</li>
+          <li>Define a model by subclassing <span class="inline">nn.Module</span>: layers in <span class="inline">__init__</span>, flow in <span class="inline">forward</span>.</li>
+          <li>The training loop is always <strong>zero_grad → forward → loss → backward → step</strong>.</li>
+          <li>Don't forget <span class="inline">zero_grad()</span> — gradients accumulate otherwise.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What is autograd and why is it useful?</li>
+          <li>Where do you declare layers vs describe the forward pass in an <span class="inline">nn.Module</span>?</li>
+          <li>Write the five steps of the PyTorch training loop in order.</li>
+          <li>What happens if you forget <span class="inline">optimizer.zero_grad()</span>?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="5-4-pytorch.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

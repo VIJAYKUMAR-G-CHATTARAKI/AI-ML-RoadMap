@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Decision trees &amp; random forests · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 4 · Classical ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 4 · Lesson 3</span>
+      <h1>Decision trees &amp; random forests</h1>
+      <p class="lead">Trees ask a series of yes/no questions to reach an answer — exactly how a human might. Combine hundreds of them into a forest and you get one of the most reliable models for everyday data.</p>
+
+      <h2>Decision trees: a flowchart the model learns</h2>
+      <p>A <strong>decision tree</strong> repeatedly splits the data on the question that best separates the classes: "Is feature X above some threshold? → yes goes left, no goes right," and so on, until each branch ends in a prediction (a <em>leaf</em>).</p>
+      <div class="analogy"><b>Analogy.</b> Diagnosing a problem with a flowchart: "Does it turn on? → No → Is it plugged in?" Each question narrows things down. A decision tree <em>learns</em> the best questions and order automatically from the data.</div>
+      <p>Trees have two big virtues: they're <strong>easy to interpret</strong> (you can read the rules) and they need <strong>no feature scaling</strong> (they split on thresholds, so scale is irrelevant). Their weakness: a single deep tree <strong>overfits</strong> badly — it memorises the training data, growing branches for every quirk.</p>
+
+      <h2>Random forests: wisdom of the crowd</h2>
+      <p>A <strong>random forest</strong> fixes overfitting by training many trees, each on a random subset of the data and features, then letting them <strong>vote</strong>. Individual trees are imperfect and disagree — but their errors cancel out, and the majority is usually right. This idea (combining many weak models) is called <strong>ensembling</strong>.</p>
+      <div class="key"><b>Why it works:</b> if each tree is right 70% of the time and their mistakes are <em>uncorrelated</em>, a vote of hundreds is right far more than 70% of the time — the same reason a large, diverse crowd often guesses better than any single expert. Random forests are a superb default for tabular data and rarely overfit.</div>
+
+      <h2>Mini-project: classify wine varieties</h2>
+      <p>The wine dataset has 178 wines described by 13 chemical measurements, in 3 varieties. We'll compare a single tree against a forest, and read the feature importances.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">project_trees.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import pandas as pd
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+
+# 1. Data: 13 chemical measurements -> one of 3 wine varieties
+data = load_wine(as_frame=True)
+X, y = data.data, data.target
+
+# 2. Split (no scaling needed -- trees don't care about scale)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+# 3a. A single decision tree (limit depth to keep it readable & curb overfitting)
+tree = DecisionTreeClassifier(max_depth=3, random_state=42)
+tree.fit(X_train, y_train)
+print("Single tree accuracy :", round(accuracy_score(y_test, tree.predict(X_test)), 3))
+
+# 3b. A random forest of 200 trees
+forest = RandomForestClassifier(n_estimators=200, random_state=42)
+forest.fit(X_train, y_train)
+print("Random forest accuracy:", round(accuracy_score(y_test, forest.predict(X_test)), 3))
+
+# 4. Which measurements drive the prediction?
+importances = pd.Series(forest.feature_importances_, index=X.columns)
+print("\nTop 5 features:")
+print(importances.sort_values(ascending=False).head())</code></pre>
+      </div>
+      <p><strong>What you should see:</strong> the single tree scores well (~0.94), the forest noticeably better (~1.0). The feature-importance list shows which chemical measurements matter most — a free, valuable byproduct of tree models.</p>
+
+      <h2>Key settings to know (hyperparameters)</h2>
+      <table class="tbl">
+        <tr><th>Setting</th><th>Effect</th></tr>
+        <tr><td><span class="inline">n_estimators</span></td><td>Number of trees in the forest. More = better &amp; slower, with diminishing returns (100–300 is typical).</td></tr>
+        <tr><td><span class="inline">max_depth</span></td><td>How deep each tree can grow. Deeper = more complex = more overfitting risk.</td></tr>
+        <tr><td><span class="inline">min_samples_leaf</span></td><td>Minimum samples in a leaf. Higher = smoother, less overfitting.</td></tr>
+        <tr><td><span class="inline">max_features</span></td><td>How many features each split may consider — the "randomness" that decorrelates the trees.</td></tr>
+      </table>
+      <p>You'll learn to tune these systematically in Lesson 4.10.</p>
+
+      <h2>Feature importance — but read it carefully</h2>
+      <p>Random forests rank how much each feature contributed to the splits. This is great for understanding your data — but note it shows <em>association</em>, not causation, and can be biased toward high-cardinality features. Treat it as a guide, not gospel.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>A <strong>decision tree</strong> is a learned flowchart of yes/no splits; interpretable and needs no scaling, but overfits alone.</li>
+          <li>A <strong>random forest</strong> averages many varied trees (ensembling) — robust, accurate, a top default for tabular data.</li>
+          <li>Trees/forests don't need feature scaling.</li>
+          <li>Tune <span class="inline">n_estimators</span>, <span class="inline">max_depth</span>, <span class="inline">min_samples_leaf</span>; more trees rarely hurt.</li>
+          <li><strong>Feature importance</strong> is a useful free insight — but it's association, not proof of cause.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Why does a single deep decision tree tend to overfit?</li>
+          <li>How does a random forest reduce that overfitting?</li>
+          <li>Do tree-based models need feature scaling? Why or why not?</li>
+          <li>What useful byproduct do tree models give you about your features?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="4-3-trees.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

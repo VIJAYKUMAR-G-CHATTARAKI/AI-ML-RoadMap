@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Text preprocessing &amp; representations · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 6 · NLP</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 6 · Lesson 1</span>
+      <h1>Text preprocessing &amp; representations</h1>
+      <p class="lead">Natural Language Processing (NLP) is teaching machines to work with human language. The first hurdle: computers only understand numbers, so every NLP system starts by turning text into numbers.</p>
+
+      <h2>Step 1 — cleaning and tokenizing</h2>
+      <p>Before anything else, raw text is normalised. Common steps:</p>
+      <table class="tbl">
+        <tr><th>Step</th><th>What it does</th><th>Example</th></tr>
+        <tr><td><strong>Lowercasing</strong></td><td>So "The" and "the" match</td><td>"The Cat" → "the cat"</td></tr>
+        <tr><td><strong>Tokenization</strong></td><td>Split text into units (tokens)</td><td>"the cat sat" → ["the","cat","sat"]</td></tr>
+        <tr><td><strong>Stopword removal</strong></td><td>Drop low-information words</td><td>removes "the","is","on","and"</td></tr>
+        <tr><td><strong>Stemming / lemmatization</strong></td><td>Reduce words to a base form</td><td>"running","ran" → "run"</td></tr>
+      </table>
+      <p><strong>Stemming</strong> chops crudely ("studies" → "studi"); <strong>lemmatization</strong> uses a dictionary for a real base word ("studies" → "study"). Lemmatization is cleaner but slower.</p>
+
+      <h2>Step 2 — Bag of Words: counting words</h2>
+      <p>The simplest representation: build a vocabulary of all words, then represent each document by <em>how many times</em> each word appears. Word order is thrown away — hence "bag" of words.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">bag_of_words.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.feature_extraction.text import CountVectorizer
+
+docs = ["the cat sat on the mat",
+        "the dog sat on the log",
+        "cats and dogs are friends"]
+
+cv = CountVectorizer()
+bow = cv.fit_transform(docs)
+print(cv.get_feature_names_out())
+# ['and' 'are' 'cat' 'cats' 'dog' 'dogs' 'friends' 'log' 'mat' 'on' 'sat' 'the']
+print(bow.toarray()[0])   # counts for doc 1
+# [0 0 1 0 0 0 0 0 1 1 1 2]   <- note 'the' appears twice -> 2</code></pre>
+      </div>
+      <p><strong>Verified output:</strong> doc 1 ("the cat sat on the mat") becomes <span class="inline">[0,0,1,0,0,0,0,0,1,1,1,2]</span> — one each of cat/mat/on/sat, and <strong>2</strong> for "the". The text is now a numeric vector a model can use.</p>
+
+      <h2>Step 3 — TF-IDF: weighting by importance</h2>
+      <p>Bag of words treats "the" (in every document) as importantly as "friends" (rare and meaningful). <strong>TF-IDF</strong> fixes this by multiplying two factors:</p>
+      <ul>
+        <li><strong>TF (term frequency)</strong> — how often the word appears in <em>this</em> document. More = more relevant here.</li>
+        <li><strong>IDF (inverse document frequency)</strong> — how rare the word is across <em>all</em> documents. Rare = more distinctive.</li>
+      </ul>
+      <p>So common words get small scores, distinctive words get large ones. TF-IDF is still a strong, fast baseline for text classification (you used it in the sentiment project, Lesson 4.5).</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">tfidf.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.feature_extraction.text import TfidfVectorizer
+
+# stop_words="english" drops 'the', 'on', 'and', 'are' automatically
+tv = TfidfVectorizer(stop_words="english")
+tfidf = tv.fit_transform(docs)
+print(tv.get_feature_names_out())
+# ['cat' 'cats' 'dog' 'dogs' 'friends' 'log' 'mat' 'sat']   <- 8 meaningful words
+print(tfidf.shape)   # (3, 8)  -> 3 documents, 8 features</code></pre>
+      </div>
+      <p><strong>Verified:</strong> removing stopwords shrinks the vocabulary from 12 words to 8 meaningful ones, and each document becomes an 8-number TF-IDF vector.</p>
+
+      <h2>n-grams — keeping a little word order</h2>
+      <p>Single words ("unigrams") lose context: "not good" looks positive (it contains "good"). <strong>n-grams</strong> capture short sequences — <span class="inline">ngram_range=(1, 2)</span> adds two-word pairs like "not good", recovering some meaning. This is why the sentiment classifier in Lesson 4.5 used bigrams.</p>
+
+      <h2>The limitation that motivates everything next</h2>
+      <div class="note"><b>Bag-of-words and TF-IDF don't understand meaning.</b> To them, "car" and "automobile" are as unrelated as "car" and "banana" — just different vocabulary slots. They also produce huge, mostly-zero (sparse) vectors. The fix is <strong>embeddings</strong> (next lesson): dense vectors where similar meanings sit close together.</div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>NLP starts by turning text into numbers; first clean and <strong>tokenize</strong> (lowercase, remove stopwords, lemmatize).</li>
+          <li><strong>Bag of Words</strong> counts words but discards order.</li>
+          <li><strong>TF-IDF</strong> weights words by how frequent-here and rare-overall they are — a strong, fast baseline.</li>
+          <li><strong>n-grams</strong> capture short phrases ("not good") that single words miss.</li>
+          <li>These methods don't grasp meaning or synonyms — that's what embeddings solve next.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What's the difference between stemming and lemmatization?</li>
+          <li>What does "bag of words" throw away?</li>
+          <li>In TF-IDF, why does a word appearing in every document get a low score?</li>
+          <li>Why might you add bigrams (n-grams) to a text model?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="6-1-text-prep.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

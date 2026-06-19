@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI vs ML vs Deep Learning vs Data Science · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 0 · Orientation</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 0 · Lesson 2</span>
+      <h1>AI vs ML vs Deep Learning vs Data Science</h1>
+      <p class="lead">Four words people use interchangeably — but they mean different things. Getting this straight early stops a lot of later confusion.</p>
+
+      <h2>The big picture: nested circles</h2>
+      <p>The cleanest way to hold these four terms in your head is as <strong>circles inside circles</strong>:</p>
+      <ul>
+        <li><strong>Artificial Intelligence (AI)</strong> is the biggest circle — any technique that makes a computer do something that <em>seems</em> intelligent.</li>
+        <li><strong>Machine Learning (ML)</strong> is a circle inside AI — the subset where the computer learns from data instead of being explicitly programmed.</li>
+        <li><strong>Deep Learning (DL)</strong> is a circle inside ML — a specific, powerful family of ML built from neural networks.</li>
+        <li><strong>Data Science</strong> is a partly-overlapping circle — the broader practice of extracting insight from data, which <em>uses</em> ML but also includes statistics, visualization, and communication.</li>
+      </ul>
+      <div class="analogy"><b>Analogy.</b> AI is "transport." ML is "motor vehicles." Deep learning is "electric cars" — a specific, currently-booming kind of motor vehicle. Data science is "logistics" — a related profession that <em>uses</em> vehicles but is really about moving the right thing to the right place and explaining why.</div>
+
+      <h2>1. Artificial Intelligence — the goal</h2>
+      <p>AI is the oldest and broadest term (coined in 1956). It simply means: <strong>getting machines to perform tasks that normally require human intelligence</strong> — playing chess, understanding speech, recognising faces, making decisions.</p>
+      <p>Crucially, AI does <em>not</em> have to involve learning. Early AI was mostly hand-written rules. A thermostat, a chess program full of if-statements, or a tax-filing wizard are all "AI" in the broad sense — they follow rules a human wrote. This older style is sometimes called <strong>symbolic AI</strong> or "good old-fashioned AI."</p>
+
+      <h2>2. Machine Learning — learning from data</h2>
+      <p>ML is the subset of AI that exploded over the last two decades. Instead of a human writing the rules, you <strong>show the computer examples and it works out the rules itself</strong>.</p>
+      <p>Compare the two approaches for a spam filter:</p>
+      <table class="tbl">
+        <tr><th>Traditional programming</th><th>Machine learning</th></tr>
+        <tr><td>A human writes rules: "if it contains 'lottery' or 'free money', mark spam."</td><td>You feed in 10,000 emails already labelled spam / not-spam, and the model learns the patterns.</td></tr>
+        <tr><td>Breaks the moment spammers change wording.</td><td>Retrain on new examples and it adapts.</td></tr>
+        <tr><td>You provide: rules + data → get answers.</td><td>You provide: data + answers → get rules.</td></tr>
+      </table>
+      <p>That last row is the heart of it. <strong>ML flips the inputs and outputs of programming.</strong> This is the idea the rest of this guide builds on.</p>
+
+      <h3>The three types of machine learning</h3>
+      <table class="tbl">
+        <tr><th>Type</th><th>What it learns from</th><th>Example</th></tr>
+        <tr><td><strong>Supervised</strong></td><td>Labelled examples (inputs + correct answers)</td><td>Predict house price from past sales; classify email as spam</td></tr>
+        <tr><td><strong>Unsupervised</strong></td><td>Unlabelled data (find structure)</td><td>Group customers into segments; compress data</td></tr>
+        <tr><td><strong>Reinforcement</strong></td><td>Trial and error with rewards</td><td>Game-playing AIs, robotics, some recommendation systems</td></tr>
+      </table>
+      <p>About 90% of practical, day-to-day ML is <strong>supervised learning</strong> — so that's where most of this guide focuses (Modules 3–5).</p>
+
+      <h2>3. Deep Learning — neural networks at scale</h2>
+      <p>Deep learning is a specific kind of ML that uses <strong>neural networks</strong> — models loosely inspired by how brain neurons connect, stacked in many "layers" (that depth is the "deep").</p>
+      <p>What makes it special: classical ML often needs a human to hand-pick useful <em>features</em> (e.g. "number of capital letters" for spam). Deep learning can <strong>learn its own features straight from raw data</strong> — pixels, audio, text — which is why it dominates images, speech, and language.</p>
+      <table class="tbl">
+        <tr><th></th><th>Classical ML</th><th>Deep Learning</th></tr>
+        <tr><td>Best for</td><td>Tables/spreadsheets, smaller data</td><td>Images, audio, text, huge data</td></tr>
+        <tr><td>Data needed</td><td>Often hundreds–thousands of rows</td><td>Usually many thousands–millions</td></tr>
+        <tr><td>Features</td><td>You engineer them</td><td>The network learns them</td></tr>
+        <tr><td>Compute</td><td>Runs fine on a laptop</td><td>Often wants a GPU</td></tr>
+        <tr><td>Interpretability</td><td>Easier to explain</td><td>More of a "black box"</td></tr>
+      </table>
+      <div class="note"><b>Common beginner trap:</b> deep learning is <em>not</em> always better. For typical spreadsheet problems, a classical model like gradient boosting often beats a neural network — and trains in seconds. Reach for deep learning when your data is images, audio, or language, or when it's genuinely huge.</div>
+
+      <h2>4. Data Science — the wider profession</h2>
+      <p>Data science is less a technique and more a <strong>job and a process</strong>: turning raw data into decisions. A data scientist's work includes asking the right question, cleaning messy data, exploring and visualising it, <em>sometimes</em> building an ML model, and — critically — <strong>communicating the result</strong> to people who'll act on it.</p>
+      <p>So ML is one tool in the data scientist's kit. You can be a data scientist who rarely trains models (lots of analysis and statistics), or an ML engineer who mostly builds and ships models. They overlap heavily but aren't identical.</p>
+
+      <h2>Where do LLMs and "Generative AI" fit?</h2>
+      <p>You've heard of ChatGPT, Claude, image generators. These are <strong>deep learning</strong> (innermost circle) — specifically very large neural networks called <strong>transformers</strong>, trained on enormous text or image datasets. "Generative AI" just means models that <em>create</em> new content (text, images, code) rather than only classifying or predicting a number. We cover them properly in Module 7.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li><strong>AI ⊃ ML ⊃ Deep Learning</strong> — nested circles, each more specific.</li>
+          <li>ML = learning rules from data, instead of a human writing them.</li>
+          <li>Three ML types: supervised (labelled), unsupervised (find structure), reinforcement (rewards). Most real work is supervised.</li>
+          <li>Deep learning shines on images/audio/text and big data; classical ML often wins on tables.</li>
+          <li>Data science is the broader profession that uses ML as one of many tools.</li>
+          <li>ChatGPT/Claude = large transformer neural nets = deep learning + generative AI.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>In one sentence, how does machine learning differ from traditional programming?</li>
+          <li>Which of the four terms is the broadest? Which is the most specific?</li>
+          <li>You have a spreadsheet of 2,000 loan applications and want to predict defaults. Classical ML or deep learning — and why?</li>
+          <li>Which ML type would you use to group shoppers by behaviour with no labels?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="0-2-ai-ml-dl.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

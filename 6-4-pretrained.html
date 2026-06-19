@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Using pretrained NLP models · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 6 · NLP</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 6 · Lesson 4</span>
+      <h1>Using pretrained NLP models</h1>
+      <p class="lead">You almost never build a language model from scratch. Instead you stand on the shoulders of models already trained on billions of words — and adapt them to your task in a few lines.</p>
+      <div class="note"><b>About the code here:</b> the Hugging Face and Claude examples need installs (<span class="inline">pip install transformers torch</span> / <span class="inline">anthropic</span>) and download models or call an API, so they aren't run in this sandbox. They follow the current APIs. The <strong>scikit-learn</strong> alternative shown is the one you already verified in Lesson 4.5.</div>
+
+      <h2>Why pretrained?</h2>
+      <p>Training a model like BERT costs millions of dollars and needs enormous text and compute. But once trained, it has absorbed grammar, facts, and meaning — and you can <strong>reuse</strong> that. This is transfer learning (Lesson 5.7) applied to language: take a pretrained model, adapt it cheaply to your problem.</p>
+
+      <h2>Option 1 — Hugging Face: the model hub</h2>
+      <p><a href="https://huggingface.co">Hugging Face</a> hosts hundreds of thousands of free pretrained models. Its <span class="inline">pipeline</span> API gives you a working NLP system in three lines:</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">huggingface_pipeline.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python"># requires: pip install transformers torch
+from transformers import pipeline
+
+# 1. Sentiment analysis
+sentiment = pipeline("sentiment-analysis")
+print(sentiment("I absolutely loved this movie!"))
+# [{'label': 'POSITIVE', 'score': 0.9998}]
+
+# 2. Zero-shot classification -- classify into labels you invent, no training
+classify = pipeline("zero-shot-classification")
+print(classify("The match was thrilling to the last minute",
+               candidate_labels=["sports", "politics", "cooking"]))
+
+# 3. Summarization
+summarize = pipeline("summarization")
+print(summarize("Long article text here ...", max_length=50))</code></pre>
+      </div>
+      <p>The same API covers translation, question answering, named-entity recognition, and more — each backed by a pretrained transformer. To specialise a model on your own data, you <strong>fine-tune</strong> it (covered in Module 7).</p>
+
+      <h2>Option 2 — scikit-learn (lightweight, offline, verified)</h2>
+      <p>For straightforward text classification on your own labelled data, you often don't need a giant transformer. The TF-IDF + classifier approach from Lesson 4.5 is fast, runs offline, and is a strong baseline — always try it before reaching for heavier tools:</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">sklearn_text.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+
+texts  = ["free money now", "win a prize", "team meeting tomorrow", "project report due"]
+labels = [1, 1, 0, 0]   # 1 = spam
+
+clf = Pipeline([("tfidf", TfidfVectorizer()),
+                ("lr", LogisticRegression())]).fit(texts, labels)
+print(clf.predict(["claim your free prize", "meeting report"]))   # [1 0]</code></pre>
+      </div>
+
+      <h2>Option 3 — LLM APIs (the modern shortcut)</h2>
+      <p>For many tasks you can skip training entirely and just <em>ask</em> a large language model. An API call to Claude or another LLM can classify, summarise, extract, or translate text with no labelled data at all — you describe the task in plain English:</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">llm_nlp.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python"># requires: pip install anthropic   (and an API key from console.anthropic.com)
+import anthropic
+client = anthropic.Anthropic()   # reads ANTHROPIC_API_KEY from the environment
+
+resp = client.messages.create(
+    model="claude-opus-4-8",
+    max_tokens=100,
+    messages=[{"role": "user",
+               "content": "Classify the sentiment as positive, negative, or neutral: "
+                          "'The food was cold but the staff were lovely.'"}],
+)
+print(resp.content[0].text)</code></pre>
+      </div>
+
+      <h2>Which should you use?</h2>
+      <table class="tbl">
+        <tr><th>Situation</th><th>Best choice</th></tr>
+        <tr><td>Simple classification, your own labelled data, want it fast/offline</td><td>scikit-learn TF-IDF + classifier</td></tr>
+        <tr><td>Standard NLP task, want strong accuracy, can install/download</td><td>Hugging Face pretrained model</td></tr>
+        <tr><td>Flexible task, little/no labelled data, prototyping fast</td><td>An LLM API (Claude, etc.)</td></tr>
+      </table>
+      <div class="note"><b>Where this is heading:</b> Option 3 is the doorway to Module 7. Modern AI work is increasingly about <em>using</em> powerful pretrained LLMs well — prompting, retrieval (RAG), and agents — rather than training models from scratch. That's the whole next module.</div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Don't train language models from scratch — <strong>reuse pretrained ones</strong> (transfer learning for text).</li>
+          <li><strong>Hugging Face</strong> <span class="inline">pipeline</span> gives working NLP (sentiment, summarization, QA…) in a few lines.</li>
+          <li><strong>scikit-learn TF-IDF + classifier</strong> is the fast, offline baseline for your own labelled text.</li>
+          <li><strong>LLM APIs</strong> solve many NLP tasks with no training — just describe the task.</li>
+          <li>Match the tool to the job: simple/offline → sklearn; standard task → Hugging Face; flexible/zero-data → LLM.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Why is using a pretrained model usually better than training from scratch?</li>
+          <li>What does the Hugging Face <span class="inline">pipeline</span> API give you?</li>
+          <li>When would scikit-learn TF-IDF be the right choice over a transformer?</li>
+          <li>How can an LLM classify sentiment with no training data?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="6-4-pretrained.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

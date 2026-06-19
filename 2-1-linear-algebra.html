@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Linear algebra · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 2 · Math for ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 2 · Lesson 1</span>
+      <h1>Linear algebra</h1>
+      <p class="lead">The math of vectors and matrices. It's the language your data is written in — and a neural network is, at heart, a chain of matrix multiplications.</p>
+
+      <div class="note"><b>How much math do you need?</b> Enough to build intuition, not to pass an exam. You don't need to do these calculations by hand in real work — NumPy does them. But understanding <em>what</em> they mean stops models from being black boxes.</div>
+
+      <h2>The four building blocks</h2>
+      <ul>
+        <li><strong>Scalar</strong> — a single number. Example: <span class="inline">5</span>.</li>
+        <li><strong>Vector</strong> — an ordered list of numbers. Example: <span class="inline">[2, 5, 1]</span>. One data point (one house, one customer) is a vector of its features.</li>
+        <li><strong>Matrix</strong> — a 2D grid of numbers (rows × columns). Your whole dataset is a matrix: each <em>row</em> is an example, each <em>column</em> is a feature.</li>
+        <li><strong>Tensor</strong> — the general term for an n-dimensional array. A colour image is a 3D tensor (height × width × 3 colour channels).</li>
+      </ul>
+
+      <h2>Vector operations</h2>
+      <p>Vectors can be added and scaled element by element:</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">vectors.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy as np
+a = np.array([2, 5, 1])
+b = np.array([1, 0, 3])
+
+print(a + b)     # [3 5 4]   element-wise addition
+print(3 * a)     # [6 15 3]  scalar multiplication
+print(np.linalg.norm(a))  # 5.477...  the vector's length (magnitude)</code></pre>
+      </div>
+
+      <h3>The dot product — the single most important operation</h3>
+      <p>The <strong>dot product</strong> of two vectors multiplies them element-wise and sums the result, giving one number:</p>
+      <p style="text-align:center"><span class="inline">[2, 5, 1] · [1, 0, 3] = (2×1) + (5×0) + (1×3) = 5</span></p>
+      <p>Why it matters: a single neuron computes a dot product of its inputs with its weights. "How strongly does this input pattern match this weight pattern?" is a dot product. You will see it everywhere.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">dot.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy as np
+a = np.array([2, 5, 1])
+w = np.array([1, 0, 3])
+
+print(np.dot(a, w))   # 5
+print(a @ w)          # 5   -- "@" is the dot/matmul operator</code></pre>
+      </div>
+
+      <h2>Matrices and matrix multiplication</h2>
+      <p>A matrix has a <strong>shape</strong>: rows × columns. Matrix multiplication is just many dot products — each output cell is the dot product of a row from the first matrix with a column from the second.</p>
+      <div class="key"><b>The shape rule (memorise this):</b> to multiply an <span class="inline">(m × n)</span> matrix by an <span class="inline">(n × p)</span> matrix, the <strong>inner numbers must match</strong> (both <span class="inline">n</span>). The result is <span class="inline">(m × p)</span>. Most "dimension mismatch" errors in ML are this rule being broken.</div>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">matmul.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy as np
+A = np.array([[1, 2],
+              [3, 4],
+              [5, 6]])     # shape (3, 2)
+B = np.array([[1, 0, 1],
+              [0, 1, 1]])  # shape (2, 3)
+
+C = A @ B                  # (3,2) @ (2,3) -> (3,3)  inner 2s match
+print(C.shape)            # (3, 3)
+print(C)
+
+# A @ A would FAIL: (3,2) @ (3,2) -> inner 2 vs 3 mismatch</code></pre>
+      </div>
+
+      <h3>Transpose, identity, inverse</h3>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">special.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy as np
+A = np.array([[1, 2], [3, 4]])
+
+print(A.T)               # transpose: flip rows and columns
+print(np.eye(3))         # identity matrix (1s on diagonal) -- the "1" of matrices
+print(np.linalg.inv(A))  # inverse: the matrix that "undoes" A (like 1/x)</code></pre>
+      </div>
+
+      <h2>Why this is the backbone of ML</h2>
+      <ul>
+        <li><strong>Data is a matrix.</strong> A dataset with 891 rows and 7 features is an <span class="inline">(891 × 7)</span> matrix <span class="inline">X</span>.</li>
+        <li><strong>Linear regression</strong> is literally <span class="inline">predictions = X @ weights</span> — one matrix multiplication.</li>
+        <li><strong>A neural network layer</strong> is <span class="inline">output = activation(X @ W + b)</span> — matrix multiply, add a bias vector, apply a function. Stack these and you have deep learning.</li>
+      </ul>
+
+      <h2>Eigenvalues &amp; eigenvectors (a brief preview)</h2>
+      <p>Every matrix has special vectors called <strong>eigenvectors</strong> whose direction it doesn't change — it only stretches them, by an amount called the <strong>eigenvalue</strong>. You don't need the full theory now; just know this is the mathematical engine behind <strong>PCA</strong> (Lesson 4.8), which compresses many features into a few by finding the directions of greatest variation.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Scalar → vector → matrix → tensor: numbers, lists, grids, n-D arrays.</li>
+          <li>The <strong>dot product</strong> (element-wise multiply then sum) is the core operation; a neuron is a dot product.</li>
+          <li>Matrix multiply = many dot products. <strong>Inner dimensions must match</strong>; result takes the outer dimensions.</li>
+          <li>Data is a matrix; regression and neural-net layers are matrix multiplications.</li>
+          <li>NumPy does all of this — <span class="inline">@</span> for multiply, <span class="inline">.T</span> for transpose, <span class="inline">np.linalg</span> for the rest.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Compute the dot product of <span class="inline">[1, 2, 3]</span> and <span class="inline">[4, 0, 2]</span>.</li>
+          <li>Can you multiply a <span class="inline">(4 × 3)</span> matrix by a <span class="inline">(3 × 2)</span> matrix? What shape is the result?</li>
+          <li>In ML, what does each row and each column of the data matrix <span class="inline">X</span> represent?</li>
+          <li>Why is the dot product relevant to a single neuron?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="2-1-linear-algebra.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

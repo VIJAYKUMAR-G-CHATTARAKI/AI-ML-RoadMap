@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Neural network fundamentals · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 5 · Deep Learning</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 5 · Lesson 1</span>
+      <h1>Neural network fundamentals</h1>
+      <p class="lead">Neural networks power modern AI — from image recognition to ChatGPT. Strip away the hype and they're built from one tiny, simple unit repeated thousands of times: the neuron.</p>
+
+      <h2>The neuron</h2>
+      <p>A single artificial neuron does three things:</p>
+      <ol>
+        <li><strong>Multiplies</strong> each input by a <strong>weight</strong> (how important is this input?).</li>
+        <li><strong>Adds</strong> them up, plus a <strong>bias</strong> (a baseline offset).</li>
+        <li><strong>Passes</strong> the result through an <strong>activation function</strong> (a non-linear "should this fire?" step).</li>
+      </ol>
+      <p>That weighted sum is exactly the <strong>dot product</strong> from Lesson 2.1: <span class="inline">output = activation(inputs · weights + bias)</span>. "Learning" means finding the weights and biases that make the network's outputs correct.</p>
+
+      <h2>From one neuron to a network</h2>
+      <p>Stack neurons into <strong>layers</strong>:</p>
+      <ul>
+        <li><strong>Input layer</strong> — your features (one node per feature).</li>
+        <li><strong>Hidden layers</strong> — the middle layers that learn intermediate patterns. "Deep" learning = many hidden layers.</li>
+        <li><strong>Output layer</strong> — the prediction (one node for regression; one per class for classification).</li>
+      </ul>
+      <p>A whole layer is one matrix operation: <span class="inline">A = activation(X @ W + b)</span>, where <span class="inline">X</span> is the inputs, <span class="inline">W</span> the weight matrix, and <span class="inline">b</span> the biases. A network is just these chained together — which is why Module 2's linear algebra matters.</p>
+
+      <h2>A forward pass, in NumPy (verified, offline)</h2>
+      <p>Let's push 3 inputs through one layer of 2 neurons by hand — no framework, just the math:</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">forward_pass.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy as np
+np.random.seed(0)
+
+x = np.array([0.5, -0.2, 0.1])     # 3 inputs
+W = np.random.randn(3, 2)          # weights: 3 inputs -> 2 neurons
+b = np.array([0.1, -0.1])          # one bias per neuron
+
+def relu(z):
+    return np.maximum(0, z)        # activation: keep positives, zero the rest
+
+output = relu(x @ W + b)           # weighted sum + bias, then activate
+print("Layer output:", output.round(3))   # [0.973 0.   ]</code></pre>
+      </div>
+      <p><strong>Verified output:</strong> <span class="inline">[0.973, 0.0]</span>. Notice the second neuron output is exactly 0 — ReLU "switched it off" because its weighted sum was negative. That on/off behaviour, across thousands of neurons, is how networks represent complex patterns.</p>
+
+      <h2>Why hidden layers and non-linearity matter</h2>
+      <p>Why not just one big linear layer? Because stacking linear operations collapses back into a single line — it could never learn anything a straight line can't. The <strong>non-linear activation</strong> between layers is what unlocks complexity.</p>
+      <div class="analogy"><b>The XOR test.</b> The classic proof: a single-layer model <em>cannot</em> learn XOR (output 1 only when inputs differ) — no straight line separates the cases. Add one hidden layer with non-linear activations and it learns it easily. You'll watch this happen from scratch in Lesson 5.3.</div>
+
+      <h2>When to reach for neural networks</h2>
+      <ul>
+        <li><strong>Yes:</strong> images, audio, text, and other raw, high-dimensional data; very large datasets.</li>
+        <li><strong>Often no:</strong> small or medium tabular datasets — gradient boosting (Lesson 4.6) usually wins there, trains in seconds, and is easier to interpret.</li>
+      </ul>
+      <p>Deep learning is powerful but data-hungry and compute-hungry. Use it when the problem calls for it, not by default.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>A <strong>neuron</strong> computes <span class="inline">activation(inputs · weights + bias)</span> — a dot product plus a non-linear step.</li>
+          <li>Networks stack neurons into <strong>input, hidden, and output layers</strong>; "deep" = many hidden layers.</li>
+          <li>A layer is one matrix op: <span class="inline">activation(X @ W + b)</span>.</li>
+          <li><strong>Non-linear activations</strong> are essential — without them a deep net collapses to a single line.</li>
+          <li>Use deep learning for images/audio/text and big data; classical ML often wins on tabular.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What three operations does a single neuron perform?</li>
+          <li>What's the difference between input, hidden, and output layers?</li>
+          <li>Why can't a network work with only linear layers (no activations)?</li>
+          <li>Why did one neuron output exactly 0 in the example?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="5-1-nn-basics.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

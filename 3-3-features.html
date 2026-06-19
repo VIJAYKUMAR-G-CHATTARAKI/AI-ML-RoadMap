@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Feature engineering, scaling &amp; encoding · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 3 · Data &amp; preprocessing</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 3 · Lesson 3</span>
+      <h1>Feature engineering, scaling &amp; encoding</h1>
+      <p class="lead">A <strong>feature</strong> is an input column the model learns from. Giving the model better features is often the single highest-impact thing you can do — more than switching algorithms.</p>
+
+      <div class="key"><b>The mantra:</b> "Better features beat better models." A mediocre algorithm with insightful features usually outperforms a state-of-the-art algorithm fed raw, unhelpful columns. Time spent here pays off more than time spent tuning.</div>
+
+      <h2>Feature engineering: creating better inputs</h2>
+      <p>Feature engineering means using domain sense to build new columns that expose the signal more directly. Examples:</p>
+      <table class="tbl">
+        <tr><th>Raw data</th><th>Engineered feature</th><th>Why it helps</th></tr>
+        <tr><td>A timestamp</td><td>day-of-week, month, is_weekend, hour</td><td>Behaviour often depends on <em>when</em>, not the raw date</td></tr>
+        <tr><td>SibSp + Parch (Titanic)</td><td>family_size = SibSp + Parch + 1</td><td>One meaningful number instead of two fragments</td></tr>
+        <tr><td>height &amp; weight</td><td>BMI = weight / height²</td><td>The ratio carries the real signal</td></tr>
+        <tr><td>a continuous age</td><td>age_group (child/adult/senior) via binning</td><td>Captures non-linear, group-based effects</td></tr>
+        <tr><td>a text address</td><td>extracted city or postcode</td><td>Turns free text into a usable category</td></tr>
+      </table>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">engineer.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import pandas as pd
+df = pd.DataFrame({
+    "date": pd.to_datetime(["2024-01-06", "2024-03-13", "2024-07-20"]),
+    "sibsp": [1, 0, 2], "parch": [0, 0, 1], "age": [8, 34, 67],
+})
+
+# from a date
+df["day_of_week"] = df["date"].dt.dayofweek      # 0=Mon ... 6=Sun
+df["is_weekend"] = df["day_of_week"].isin([5, 6]).astype(int)
+
+# combine columns
+df["family_size"] = df["sibsp"] + df["parch"] + 1
+
+# binning a continuous value into groups
+df["age_group"] = pd.cut(df["age"], bins=[0, 18, 65, 120],
+                         labels=["child", "adult", "senior"])
+print(df)</code></pre>
+      </div>
+
+      <h2>Encoding: turning categories into numbers</h2>
+      <p>Models only understand numbers, so text categories must be converted. Two main methods:</p>
+      <h3>One-hot encoding (the default for unordered categories)</h3>
+      <p>Creates a 0/1 column for each category. Use it when categories have <strong>no inherent order</strong> (city, colour, gender).</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">onehot.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import pandas as pd
+df = pd.DataFrame({"city": ["NYC", "LA", "NYC", "Chicago"]})
+
+encoded = pd.get_dummies(df, columns=["city"], drop_first=True)
+print(encoded)
+# city_seen as separate 0/1 columns. drop_first avoids one redundant column.</code></pre>
+      </div>
+      <h3>Label / ordinal encoding (for ordered categories)</h3>
+      <p>Maps each category to an integer. Only use it when there's a real order, or the fake ordering misleads the model.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">ordinal.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import pandas as pd
+df = pd.DataFrame({"size": ["small", "medium", "large", "medium"]})
+
+order = {"small": 0, "medium": 1, "large": 2}   # a genuine order
+df["size_num"] = df["size"].map(order)
+print(df)</code></pre>
+      </div>
+      <div class="note"><b>The classic encoding mistake:</b> label-encoding an unordered category (e.g. city → NYC=0, LA=1, Chicago=2). The model then thinks Chicago (2) is "greater than" NYC (0), inventing a false order. For unordered categories, use <strong>one-hot</strong>. Tree-based models tolerate label encoding better; linear and distance-based models do not.</div>
+
+      <h2>Scaling: putting features on the same footing</h2>
+      <p>Imagine two features: <span class="inline">age</span> (0–100) and <span class="inline">salary</span> (0–200,000). To a model that measures distances or uses gradients, salary's huge numbers dwarf age — not because salary matters more, but because its scale is bigger. <strong>Scaling</strong> fixes this by putting all features on a comparable range.</p>
+      <table class="tbl">
+        <tr><th>Scaler</th><th>What it does</th><th>Result range</th></tr>
+        <tr><td><strong>StandardScaler</strong> (z-score)</td><td>Subtract the mean, divide by std</td><td>Centred at 0, std 1 (the common default)</td></tr>
+        <tr><td><strong>MinMaxScaler</strong></td><td>Squeeze into a fixed range</td><td>Usually 0 to 1</td></tr>
+      </table>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">scaling.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.preprocessing import StandardScaler
+import numpy as np
+
+X = np.array([[25, 50000], [40, 120000], [33, 80000]], dtype=float)
+
+scaler = StandardScaler()
+X_scaled = scaler.fit_transform(X)
+print(X_scaled)   # every column now centred near 0 with similar spread</code></pre>
+      </div>
+      <div class="key"><b>Which models need scaling?</b> <strong>Yes:</strong> distance-based (kNN, k-means, SVM) and gradient-based (linear/logistic regression, neural networks). <strong>No:</strong> tree-based models (decision trees, random forests, gradient boosting) — they split on thresholds, so scale doesn't matter. When in doubt, scaling rarely hurts.</div>
+
+      <div class="note"><b>Critical — avoid leakage (full detail in Lesson 3.5):</b> always <span class="inline">fit</span> the scaler on the <em>training</em> data only, then <span class="inline">transform</span> both train and test with it. Fitting on the whole dataset first lets test information leak into training and inflates your score. The clean way to guarantee this is a scikit-learn <strong>Pipeline</strong>.</div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Better features beat better models — invest your time here.</li>
+          <li>Engineer features with domain sense: split dates, combine columns, build ratios, bin values.</li>
+          <li><strong>One-hot</strong> encode unordered categories; label/ordinal encode only genuinely ordered ones.</li>
+          <li><strong>Scale</strong> features for distance- and gradient-based models; tree models don't need it.</li>
+          <li>Fit scalers/encoders on <strong>train only</strong> to avoid leakage.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Give two new features you could engineer from a purchase timestamp.</li>
+          <li>Why is one-hot encoding usually safer than label encoding for a "city" column?</li>
+          <li>Name one model that needs scaling and one that doesn't.</li>
+          <li>Why must a scaler be fit on the training set only?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="3-3-features.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

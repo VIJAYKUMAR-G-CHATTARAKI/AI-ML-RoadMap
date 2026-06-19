@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Exploratory data analysis (EDA) · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 3 · Data &amp; preprocessing</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 3 · Lesson 4</span>
+      <h1>Exploratory data analysis (EDA)</h1>
+      <p class="lead">EDA is the detective work you do before modelling — getting to know your data so well that you form hypotheses, spot problems, and aren't surprised later.</p>
+
+      <h2>Why bother before modelling?</h2>
+      <ul>
+        <li><strong>Catch problems early</strong> — missing values, outliers, wrong types, leakage-prone columns.</li>
+        <li><strong>Form hypotheses</strong> — "women survived more often" becomes a feature idea.</li>
+        <li><strong>Choose the right approach</strong> — skewed target? imbalanced classes? these change your plan.</li>
+        <li><strong>Avoid garbage results</strong> — a model trained without understanding the data produces confident nonsense.</li>
+      </ul>
+
+      <h2>Start with the overview trio</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">overview.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import pandas as pd
+df = pd.read_csv("https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv")
+
+df.shape          # (rows, columns)
+df.head()         # eyeball the first rows
+df.info()         # types + how many non-null per column (finds missing data)
+df.describe()     # count/mean/std/min/quartiles/max for numbers
+df.describe(include="object")   # summary for text columns</code></pre>
+      </div>
+
+      <h2>Univariate: look at one column at a time</h2>
+      <p>Understand each variable on its own. For <strong>numeric</strong> columns, look at the distribution (histogram); for <strong>categorical</strong> columns, count the categories.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">univariate.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import seaborn as sns
+import matplotlib.pyplot as plt
+
+# numeric: distribution and outliers
+sns.histplot(data=df, x="Age", bins=30); plt.show()
+sns.boxplot(data=df, x="Fare"); plt.show()       # box plot flags outliers
+
+# categorical: counts
+print(df["Sex"].value_counts())
+print(df["Pclass"].value_counts(normalize=True))  # as proportions
+sns.countplot(data=df, x="Embarked"); plt.show()</code></pre>
+      </div>
+      <p>Ask: Is it skewed? Are there outliers? Is one category dominant? Is the <strong>target</strong> balanced (similar counts per class) or imbalanced?</p>
+
+      <h2>Bivariate: how variables relate to each other</h2>
+      <p>The real insight comes from relationships — especially each feature versus the <strong>target</strong> you want to predict.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">bivariate.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python"># feature vs target: survival rate by group (the bar = mean of Survived)
+sns.barplot(data=df, x="Sex", y="Survived"); plt.show()
+sns.barplot(data=df, x="Pclass", y="Survived"); plt.show()
+
+# numeric vs numeric: scatter
+sns.scatterplot(data=df, x="Age", y="Fare", hue="Survived"); plt.show()
+
+# group summaries in numbers
+print(df.groupby("Sex")["Survived"].mean())
+print(df.groupby("Pclass")["Survived"].mean())</code></pre>
+      </div>
+
+      <h2>The correlation heatmap</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">corr.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">numeric = df[["Survived", "Pclass", "Age", "Fare", "SibSp", "Parch"]]
+sns.heatmap(numeric.corr(), annot=True, cmap="coolwarm", center=0)
+plt.show()
+# look for features strongly correlated with the target (useful)
+# and pairs of features strongly correlated with EACH OTHER (redundant)</code></pre>
+      </div>
+      <div class="note"><b>Two leakage red flags to watch for during EDA:</b> (1) a feature correlated almost perfectly (≈ 1.0) with the target often means it secretly <em>contains</em> the answer — investigate before trusting it. (2) An ID or index column that accidentally encodes the target order. EDA is where you catch these before they poison your model.</div>
+
+      <h2>A practical EDA checklist</h2>
+      <ul>
+        <li>Shape, types, and missing values (the overview trio).</li>
+        <li>Distribution and outliers of each numeric column.</li>
+        <li>Category counts; is the target balanced?</li>
+        <li>Each feature vs the target — which seem predictive?</li>
+        <li>Correlations between features (spot redundancy) and with the target (spot signal… and leakage).</li>
+        <li>Write down 2–3 hypotheses to turn into engineered features.</li>
+      </ul>
+
+      <h2>Worked insight (Titanic)</h2>
+      <p>Running the above on Titanic quickly reveals: women survived at ~74% vs men ~19%; first-class passengers far more than third; and Fare correlates with class. Those three findings alone tell you <span class="inline">Sex</span>, <span class="inline">Pclass</span>, and <span class="inline">Fare</span> will be powerful features — <em>before</em> you train anything. That's the payoff of EDA.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>EDA = understand the data before modelling: catch problems, form hypotheses, choose the approach.</li>
+          <li>Start with the trio: <span class="inline">head()</span>, <span class="inline">info()</span>, <span class="inline">describe()</span>.</li>
+          <li>Go univariate (one column) then bivariate (relationships, especially feature vs target).</li>
+          <li>Correlation heatmaps reveal signal, redundancy, and potential leakage.</li>
+          <li>End EDA with concrete feature ideas — it directly feeds Lesson 3.3.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Name three things EDA helps you discover before training a model.</li>
+          <li>Which chart would you use to inspect a single numeric column's distribution?</li>
+          <li>Why is a feature that correlates ≈ 1.0 with the target a warning sign, not just good news?</li>
+          <li>What does "is the target balanced?" mean and why does it matter?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="3-4-eda.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

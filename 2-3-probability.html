@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Probability · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 2 · Math for ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 2 · Lesson 3</span>
+      <h1>Probability</h1>
+      <p class="lead">Models reason under uncertainty and output likelihoods, not certainties. Probability is how we measure "how likely".</p>
+
+      <h2>What a probability is</h2>
+      <p>A probability is a number between <strong>0</strong> (impossible) and <strong>1</strong> (certain). A fair coin landing heads is <span class="inline">0.5</span>; rolling a 6 on a die is <span class="inline">1/6 ≈ 0.167</span>. Often written as a percentage (0.5 = 50%).</p>
+      <ul>
+        <li><strong>Experiment</strong> — a process with an uncertain outcome (a coin flip).</li>
+        <li><strong>Sample space</strong> — all possible outcomes (<span class="inline">{heads, tails}</span>).</li>
+        <li><strong>Event</strong> — an outcome or set of outcomes you care about ("rolled an even number").</li>
+      </ul>
+      <p>The probability of an event = (favourable outcomes) ÷ (all equally-likely outcomes). Rolling even on a die: 3 favourable (2,4,6) ÷ 6 total = <span class="inline">0.5</span>.</p>
+
+      <h2>Combining probabilities</h2>
+      <table class="tbl">
+        <tr><th>Rule</th><th>When</th><th>Formula</th><th>Example</th></tr>
+        <tr><td>AND (independent)</td><td>Both happen, events don't affect each other</td><td>P(A and B) = P(A) × P(B)</td><td>Two heads in a row: 0.5 × 0.5 = 0.25</td></tr>
+        <tr><td>OR (mutually exclusive)</td><td>Either happens, can't both</td><td>P(A or B) = P(A) + P(B)</td><td>Roll a 1 or a 2: 1/6 + 1/6 = 1/3</td></tr>
+        <tr><td>NOT</td><td>The event doesn't happen</td><td>P(not A) = 1 − P(A)</td><td>Not rolling a 6: 1 − 1/6 = 5/6</td></tr>
+      </table>
+      <div class="note"><b>Independence</b> means one event tells you nothing about the other (two separate coin flips). Many events are <em>not</em> independent — and that's where conditional probability comes in.</div>
+
+      <h2>Conditional probability</h2>
+      <p>Written <span class="inline">P(A | B)</span> — "the probability of A <em>given that</em> B happened." Knowing B can change the odds of A.</p>
+      <p>Example: the probability a random person owns an umbrella might be 0.4. But <span class="inline">P(owns umbrella | it's raining)</span> is higher. The condition updates our belief. This idea — updating beliefs with evidence — is central to ML.</p>
+
+      <h2>Bayes' theorem — updating beliefs with evidence</h2>
+      <p>Bayes' theorem flips a conditional around, letting you compute <span class="inline">P(A | B)</span> from <span class="inline">P(B | A)</span>:</p>
+      <p style="text-align:center"><span class="inline">P(A | B) = P(B | A) × P(A) ÷ P(B)</span></p>
+      <p>It powers the <strong>Naive Bayes</strong> classifier (Lesson 4.5) and spam filters. The classic worked example shows why it's so unintuitive — and so important:</p>
+      <div class="analogy"><b>Worked example — the medical test.</b> A disease affects <strong>1%</strong> of people. A test is <strong>99% accurate</strong> (catches 99% of sick people, and wrongly flags 1% of healthy people). You test positive. What's the chance you're actually sick?<br/><br/>
+      Imagine 10,000 people. 100 are sick → 99 test positive. 9,900 are healthy → about 99 <em>also</em> test positive (1% false alarms). So 198 positives, but only 99 are truly sick. Your real chance of being sick = 99 ÷ 198 = <strong>just 50%</strong> — not 99%! Because the disease is rare, false alarms are as common as true cases. This is exactly what Bayes' theorem computes.</div>
+      <p>The lesson: a model's confidence must be weighed against how common the thing is in the first place (the "prior"). Bayes makes that rigorous.</p>
+
+      <h2>Random variables and distributions</h2>
+      <p>A <strong>random variable</strong> is a quantity whose value depends on chance (the result of a die roll, a person's height). A <strong>distribution</strong> describes how likely each value is.</p>
+      <ul>
+        <li><strong>Uniform</strong> — every outcome equally likely (a fair die).</li>
+        <li><strong>Normal (Gaussian)</strong> — the famous bell curve: most values cluster near the average, rare values trail off symmetrically. Heights, measurement errors, and many natural quantities follow it. Described by its <strong>mean</strong> (centre) and <strong>standard deviation</strong> (spread).</li>
+      </ul>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">distributions.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy as np
+
+# simulate 10,000 draws from a normal distribution (mean 170, std 10)
+heights = np.random.normal(loc=170, scale=10, size=10000)
+
+print(heights.mean())   # ~170
+print(heights.std())    # ~10
+# ~68% of values fall within 1 std of the mean (160-180) -- the "68-95-99.7 rule"
+within_1std = np.mean((heights &gt; 160) &amp; (heights &lt; 180))
+print(round(within_1std, 2))   # ~0.68</code></pre>
+      </div>
+
+      <h2>Where probability shows up in ML</h2>
+      <ul>
+        <li>Classifiers output <strong>probabilities</strong> ("85% spam"), not just labels — that's <span class="inline">predict_proba</span> in scikit-learn.</li>
+        <li><strong>Naive Bayes</strong> is built directly on Bayes' theorem.</li>
+        <li><strong>Cross-entropy loss</strong> (used to train classifiers and neural nets) measures how good the predicted probabilities are.</li>
+        <li>Understanding rare events (the medical-test trap) explains why <strong>accuracy lies</strong> on imbalanced data (Lesson 4.9).</li>
+      </ul>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Probability is a number from 0 to 1; AND multiplies (if independent), OR adds (if exclusive), NOT is 1 minus.</li>
+          <li><span class="inline">P(A | B)</span> = probability of A given B; evidence updates the odds.</li>
+          <li><strong>Bayes' theorem</strong> updates beliefs with evidence — and the rarer the event, the more false alarms matter.</li>
+          <li>The <strong>normal distribution</strong> (bell curve) is described by mean and standard deviation; ~68% within 1 std.</li>
+          <li>Models output probabilities; this is why accuracy alone can mislead.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What's the probability of flipping three heads in a row?</li>
+          <li>In the medical-test example, why is a positive result only 50% likely to be true despite a "99% accurate" test?</li>
+          <li>What two numbers describe a normal distribution?</li>
+          <li>What does <span class="inline">predict_proba</span> give you that <span class="inline">predict</span> doesn't?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="2-3-probability.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

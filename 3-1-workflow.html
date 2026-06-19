@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The end-to-end ML workflow · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 3 · Data &amp; preprocessing</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 3 · Lesson 1</span>
+      <h1>The end-to-end ML workflow</h1>
+      <p class="lead">Before diving into algorithms, you need the map. Every machine-learning project — from a tutorial to a billion-dollar product — follows the same seven stages.</p>
+
+      <h2>The seven stages</h2>
+      <table class="tbl">
+        <tr><th>#</th><th>Stage</th><th>What you do</th></tr>
+        <tr><td>1</td><td><strong>Define the problem</strong></td><td>What are you predicting? Is it a number (regression) or a category (classification)? What would "success" look like?</td></tr>
+        <tr><td>2</td><td><strong>Get the data</strong></td><td>Collect or load the data. More relevant data usually beats a cleverer model.</td></tr>
+        <tr><td>3</td><td><strong>Clean &amp; prepare</strong></td><td>Fix missing values, errors, types; engineer features; scale and encode. The bulk of the work.</td></tr>
+        <tr><td>4</td><td><strong>Explore (EDA)</strong></td><td>Visualise and summarise to understand patterns, relationships, and problems.</td></tr>
+        <tr><td>5</td><td><strong>Split the data</strong></td><td>Hold out a test set so you can measure real generalisation, not memorisation.</td></tr>
+        <tr><td>6</td><td><strong>Train a model</strong></td><td>Fit one or several models on the training data.</td></tr>
+        <tr><td>7</td><td><strong>Evaluate &amp; iterate</strong></td><td>Score on the test set, diagnose, then loop back to improve data, features, or model.</td></tr>
+      </table>
+      <p>After stage 7, a production project adds an eighth stage — <strong>deploy &amp; monitor</strong> (Module 8) — but the learning loop is these seven.</p>
+
+      <div class="key"><b>The reality check:</b> stages 2–4 (getting, cleaning, and understanding data) typically eat <strong>70–80% of a real project's time</strong>. Beginners expect to spend their time on fancy algorithms; professionals spend it on data. This whole module is about that 80%.</div>
+
+      <h2>It's a loop, not a line</h2>
+      <p>You won't march through the stages once and finish. You'll evaluate, find the model is weak, and go <em>back</em> — engineer a better feature, clean a column you missed, try a different model. This iteration is normal and expected. Your first model is a baseline to improve on, not the final answer.</p>
+      <div class="analogy"><b>Analogy.</b> It's like cooking, not following a one-way assembly line: you taste (evaluate), realise it needs salt (a better feature), adjust, and taste again. The loop is where the quality comes from.</div>
+
+      <h2>The whole workflow in one short script</h2>
+      <p>Here is every stage in miniature, using a dataset bundled with scikit-learn so it runs offline. Don't worry about each line yet — later modules unpack them. The point is to see the <em>shape</em> of the whole thing.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">workflow_demo.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+
+# Stage 1: problem -> classify a tumour as malignant or benign (classification)
+# Stage 2: get data (bundled, so it works offline)
+data = load_breast_cancer(as_frame=True)
+X, y = data.data, data.target
+
+# Stage 3-4: this data is already clean & numeric, so we skip ahead today
+
+# Stage 5: split -- hold out 20% to test honestly
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+# Stage 6: train
+model = RandomForestClassifier(random_state=42)
+model.fit(X_train, y_train)
+
+# Stage 7: evaluate on UNSEEN data
+preds = model.predict(X_test)
+print("Test accuracy:", round(accuracy_score(y_test, preds), 3))</code></pre>
+      </div>
+      <p>Run it: you'll get ~96% accuracy. That five-step skeleton — load, split, train, predict, score — is the backbone of almost every project you'll build. Everything else is making each step better.</p>
+
+      <h2>Picking the right problem type</h2>
+      <table class="tbl">
+        <tr><th>If you're predicting…</th><th>It's…</th><th>Example</th></tr>
+        <tr><td>A continuous number</td><td>Regression</td><td>Price, temperature, demand</td></tr>
+        <tr><td>One of a few categories</td><td>Classification</td><td>Spam/not, disease/healthy, which digit</td></tr>
+        <tr><td>Groupings with no labels</td><td>Clustering (unsupervised)</td><td>Customer segments</td></tr>
+        <tr><td>Fewer dimensions / patterns</td><td>Dimensionality reduction</td><td>Compressing features (PCA)</td></tr>
+      </table>
+      <p>Naming your problem type early tells you which models and which metrics to use.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Seven stages: define → get → clean → explore → split → train → evaluate (then deploy).</li>
+          <li>Data work (get/clean/explore) is ~80% of real effort — not the modelling.</li>
+          <li>It's a <strong>loop</strong>: your first model is a baseline; iterate to improve.</li>
+          <li>The core code skeleton is <span class="inline">load → split → train → predict → score</span>.</li>
+          <li>Identify your problem type first (regression vs classification vs clustering) — it dictates everything downstream.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>List the seven stages of the ML workflow in order.</li>
+          <li>Which stages usually take the most time, and roughly what fraction?</li>
+          <li>You want to predict next month's electricity demand (a number). Regression or classification?</li>
+          <li>Why is the workflow described as a loop rather than a straight line?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="3-1-workflow.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Statistics · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 2 · Math for ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 2 · Lesson 4</span>
+      <h1>Statistics</h1>
+      <p class="lead">Statistics is how you summarise data, spot what's unusual, and judge whether a result is real or just noise. It's the lens you look at every dataset through.</p>
+
+      <h2>Describing a single column: centre and spread</h2>
+      <p>Two questions describe any set of numbers: where is the <strong>middle</strong>, and how <strong>spread out</strong> is it?</p>
+      <table class="tbl">
+        <tr><th>Measure</th><th>Meaning</th><th>Watch out for</th></tr>
+        <tr><td><strong>Mean</strong></td><td>The average (sum ÷ count)</td><td>Pulled hard by outliers</td></tr>
+        <tr><td><strong>Median</strong></td><td>The middle value when sorted</td><td>Robust to outliers — often more honest</td></tr>
+        <tr><td><strong>Mode</strong></td><td>The most common value</td><td>Useful for categories</td></tr>
+        <tr><td><strong>Range</strong></td><td>Max − min</td><td>Very sensitive to extremes</td></tr>
+        <tr><td><strong>Variance</strong></td><td>Average squared distance from the mean</td><td>In squared units (hard to read)</td></tr>
+        <tr><td><strong>Standard deviation</strong></td><td>Square root of variance — typical distance from the mean</td><td>Same units as the data (readable)</td></tr>
+      </table>
+      <div class="analogy"><b>Mean vs median, why it matters.</b> Ten people in a room earn £30k each; the mean income is £30k. Now a billionaire walks in: the mean jumps to millions, but the median stays £30k. The median better describes "a typical person." This is why income, house prices, and other skewed data are usually reported as medians.</div>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">describe.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy as np
+data = np.array([12, 15, 14, 10, 18, 13, 90])   # 90 is an outlier
+
+print("mean  ", np.mean(data))     # 24.6  (dragged up by 90)
+print("median", np.median(data))   # 14.0  (unmoved -- more typical)
+print("std   ", np.std(data))      # large, because of the outlier
+print("min/max", data.min(), data.max())</code></pre>
+      </div>
+
+      <h2>Percentiles and the five-number summary</h2>
+      <p>A <strong>percentile</strong> is the value below which a given % of data falls. The 50th percentile is the median; the 25th and 75th (the "quartiles") bracket the middle half. <span class="inline">df.describe()</span> in Pandas gives you this five-number summary (min, 25%, 50%, 75%, max) automatically — it's the fastest way to feel out a dataset.</p>
+
+      <h2>Spotting outliers</h2>
+      <p><strong>Outliers</strong> are values far from the rest. They can be genuine (a real billionaire) or errors (an age of 999). They distort means and can wreck some models, so EDA (Lesson 3.4) always includes hunting for them — often with a box plot or by flagging points more than ~3 standard deviations from the mean.</p>
+
+      <h2>Relationships: correlation</h2>
+      <p><strong>Correlation</strong> measures how two numeric variables move together, on a scale from −1 to +1:</p>
+      <ul>
+        <li><strong>+1</strong>: perfectly move up together (height in cm vs height in inches).</li>
+        <li><strong>0</strong>: no linear relationship.</li>
+        <li><strong>−1</strong>: one goes up exactly as the other goes down.</li>
+      </ul>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">correlation.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import pandas as pd
+df = pd.DataFrame({
+    "hours_studied": [1, 2, 3, 4, 5, 6],
+    "exam_score":    [50, 55, 65, 70, 80, 85],
+})
+print(df.corr())     # ~0.99 -> strong positive correlation</code></pre>
+      </div>
+      <div class="note"><b>Correlation is NOT causation.</b> Ice-cream sales and drowning deaths correlate strongly — but ice cream doesn't cause drowning; hot weather drives both. A correlation tells you two things move together, never <em>why</em>. Confusing the two is one of the most common and costly mistakes in data work.</div>
+
+      <h2>Populations, samples, and why we can't measure everything</h2>
+      <p>We rarely have <em>all</em> the data (the whole <strong>population</strong>). We work with a <strong>sample</strong> and hope it represents the whole. If the sample is biased (e.g. only surveying people who answer the phone at noon), conclusions break. Good sampling is random and representative — and the same logic underlies the train/test split in Module 3.</p>
+
+      <h2>Is this result real? (hypothesis testing, lightly)</h2>
+      <p>Suppose version B of a webpage got more clicks than version A. Is B genuinely better, or did it just get lucky in this sample? <strong>Hypothesis testing</strong> answers this. The headline output is a <strong>p-value</strong>: the probability of seeing a difference this big <em>by pure chance if there were really no difference</em>.</p>
+      <ul>
+        <li>Small p-value (commonly &lt; 0.05) → the result is unlikely to be a fluke → "statistically significant."</li>
+        <li>Large p-value → could easily be noise → don't trust the difference yet.</li>
+      </ul>
+      <p>You don't need the formulas now — just the instinct: <strong>a difference in numbers isn't automatically a real effect.</strong> Always ask whether it could be chance.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li><strong>Mean</strong> is the average but outlier-sensitive; the <strong>median</strong> is the robust "typical" value.</li>
+          <li><strong>Standard deviation</strong> = typical distance from the mean; it's how you quantify spread.</li>
+          <li><span class="inline">df.describe()</span> gives the five-number summary instantly — use it on every dataset.</li>
+          <li><strong>Correlation</strong> (−1 to +1) shows variables moving together — but never proves causation.</li>
+          <li>We learn from <strong>samples</strong>; a difference in numbers may be chance — that's what a <strong>p-value</strong> checks.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>When would you report the median instead of the mean, and why?</li>
+          <li>What does a standard deviation of 0 tell you about a column?</li>
+          <li>Give an example of two things that correlate without one causing the other.</li>
+          <li>In plain words, what does a p-value of 0.02 suggest?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="2-4-statistics.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gradient boosting · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 4 · Classical ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 4 · Lesson 6</span>
+      <h1>Gradient boosting</h1>
+      <p class="lead">The algorithm that wins more tabular-data competitions than any other. Gradient boosting builds trees one after another, each one fixing the mistakes of the last.</p>
+
+      <h2>Boosting vs bagging</h2>
+      <p>You met random forests (Lesson 4.3), which use <strong>bagging</strong>: train many independent trees in parallel and average them. <strong>Boosting</strong> is the opposite philosophy — trees are built <em>sequentially</em>, and each new tree focuses on the examples the previous trees got wrong.</p>
+      <div class="analogy"><b>Analogy.</b> Bagging is asking 100 people independently and averaging their guesses. Boosting is a relay of students: each one studies the exact questions the previous student missed, so the team keeps improving on its weak spots.</div>
+      <p>"Gradient" boosting means each tree is trained to predict the <em>errors</em> (the negative gradient of the loss) of the running total — gradient descent, but adding a tree at each step instead of nudging a number. The result is an extremely accurate model.</p>
+
+      <h2>The famous libraries</h2>
+      <table class="tbl">
+        <tr><th>Library</th><th>Notes</th></tr>
+        <tr><td><strong>XGBoost</strong></td><td>The competition favourite; fast, regularised, battle-tested. <span class="inline">pip install xgboost</span></td></tr>
+        <tr><td><strong>LightGBM</strong></td><td>Very fast on large datasets; great default. <span class="inline">pip install lightgbm</span></td></tr>
+        <tr><td><strong>CatBoost</strong></td><td>Handles categorical features natively. <span class="inline">pip install catboost</span></td></tr>
+        <tr><td><strong>scikit-learn</strong></td><td>Built-in <span class="inline">GradientBoostingClassifier</span> and the faster <span class="inline">HistGradientBoostingClassifier</span> — no extra install</td></tr>
+      </table>
+
+      <h2>Mini-project: forest vs boosting (verified, offline)</h2>
+      <p>This compares a random forest against scikit-learn's two boosting models — all built in, so it runs with no extra installs.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">project_boosting.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import (RandomForestClassifier,
+                              GradientBoostingClassifier,
+                              HistGradientBoostingClassifier)
+from sklearn.metrics import accuracy_score
+
+data = load_breast_cancer(as_frame=True)
+X, y = data.data, data.target
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+models = {
+    "RandomForest":          RandomForestClassifier(random_state=42),
+    "GradientBoosting":      GradientBoostingClassifier(random_state=42),
+    "HistGradientBoosting":  HistGradientBoostingClassifier(random_state=42),
+}
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    acc = accuracy_score(y_test, model.predict(X_test))
+    print(f"{name:>22}: {acc:.3f}")</code></pre>
+      </div>
+      <p><strong>Verified output:</strong> all three score ≈ <strong>0.956</strong> here — a tie on this small, clean dataset (the differences are noise at this size). On larger, messier datasets, boosting's edge over a plain forest usually grows.</p>
+
+      <h2>Using XGBoost (optional)</h2>
+      <p>Once you <span class="inline">pip install xgboost</span>, it follows the exact same fit/predict pattern — so everything you've learned transfers directly:</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">xgboost_example.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python"># requires: pip install xgboost
+from xgboost import XGBClassifier
+
+model = XGBClassifier(
+    n_estimators=300,
+    learning_rate=0.05,
+    max_depth=4,
+    random_state=42,
+)
+model.fit(X_train, y_train)
+print("XGBoost accuracy:", model.score(X_test, y_test))</code></pre>
+      </div>
+
+      <h2>Key hyperparameters</h2>
+      <table class="tbl">
+        <tr><th>Setting</th><th>Effect</th></tr>
+        <tr><td><span class="inline">n_estimators</span></td><td>Number of trees added in sequence. Too many overfits.</td></tr>
+        <tr><td><span class="inline">learning_rate</span></td><td>How much each tree contributes. Lower = more careful (needs more trees) but generalises better.</td></tr>
+        <tr><td><span class="inline">max_depth</span></td><td>Depth of each tree. Boosting uses <em>shallow</em> trees (3–6) as "weak learners".</td></tr>
+      </table>
+      <div class="note"><b>The classic boosting recipe:</b> a <em>low</em> learning rate (e.g. 0.05) with <em>many</em> shallow trees, plus early stopping, usually beats a high learning rate with few trees. Unlike random forests, more trees in boosting <strong>can</strong> overfit — so tune carefully (Lesson 4.10).</div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li><strong>Boosting</strong> builds trees sequentially, each correcting the previous errors — vs bagging's parallel averaging.</li>
+          <li>It's typically the <strong>best performer on tabular data</strong>; XGBoost/LightGBM/CatBoost dominate competitions.</li>
+          <li>scikit-learn's <span class="inline">HistGradientBoosting</span> is a fast, install-free option.</li>
+          <li>Tune <span class="inline">learning_rate</span>, <span class="inline">n_estimators</span>, <span class="inline">max_depth</span>; low lr + many shallow trees is the go-to recipe.</li>
+          <li>More trees can overfit in boosting (unlike forests) — use early stopping and validation.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>In one sentence, how does boosting differ from bagging?</li>
+          <li>What does "gradient" refer to in gradient boosting?</li>
+          <li>Why does boosting use shallow trees?</li>
+          <li>Name two popular gradient-boosting libraries.</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="4-6-boosting.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

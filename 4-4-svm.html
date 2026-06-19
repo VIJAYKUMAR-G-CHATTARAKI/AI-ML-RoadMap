@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Support Vector Machines · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 4 · Classical ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 4 · Lesson 4</span>
+      <h1>Support Vector Machines (SVM)</h1>
+      <p class="lead">SVMs find the boundary that separates classes with the widest possible gap — and a clever trick lets them draw curved boundaries too. Powerful on small-to-medium datasets.</p>
+
+      <h2>The core idea: the widest street</h2>
+      <p>Many lines can separate two classes. An SVM picks the one with the <strong>largest margin</strong> — the biggest gap between the boundary and the nearest points of either class. A wide gap means the boundary generalises better to new data.</p>
+      <div class="analogy"><b>Analogy.</b> Imagine drawing the widest possible street down the middle between two groups of houses. The street's centre line is the decision boundary; the houses right at the kerb are the <strong>support vectors</strong> — they alone define the boundary, and the rest of the data doesn't matter.</div>
+      <p>The points closest to the boundary are the "support vectors" (hence the name) — move them and the boundary moves; move anything else and it doesn't.</p>
+
+      <h2>The kernel trick: curved boundaries</h2>
+      <p>What if the classes can't be separated by a straight line? SVMs use the <strong>kernel trick</strong> — they implicitly project the data into a higher dimension where a straight boundary <em>does</em> work, without ever computing those coordinates explicitly. The two kernels you'll use most:</p>
+      <table class="tbl">
+        <tr><th>Kernel</th><th>Boundary</th><th>Use when</th></tr>
+        <tr><td><span class="inline">linear</span></td><td>A straight line/plane</td><td>Data is roughly linearly separable; many features (e.g. text)</td></tr>
+        <tr><td><span class="inline">rbf</span> (default)</td><td>Smooth curves</td><td>Complex, non-linear boundaries; the usual go-to</td></tr>
+      </table>
+
+      <h2>Two dials: C and gamma</h2>
+      <ul>
+        <li><strong>C</strong> — how much to penalise misclassified training points. High C = fit training data hard (risk overfitting); low C = wider, simpler margin (more tolerant).</li>
+        <li><strong>gamma</strong> (rbf only) — how far each point's influence reaches. High gamma = wiggly, local boundary (overfit); low gamma = smooth, broad boundary.</li>
+      </ul>
+      <div class="note"><b>SVMs require scaling</b> — like kNN, they're distance-based, so unscaled features wreck them. Always use a Pipeline with <span class="inline">StandardScaler</span>.</div>
+
+      <h2>Mini-project: tumour classification with SVM</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">project_svm.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score
+
+# 1. Data
+data = load_breast_cancer(as_frame=True)
+X, y = data.data, data.target
+
+# 2. Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+# 3. Compare two kernels (both inside a scaling pipeline)
+for kernel in ["linear", "rbf"]:
+    pipe = Pipeline([
+        ("scaler", StandardScaler()),
+        ("svc", SVC(kernel=kernel, C=1.0)),
+    ])
+    pipe.fit(X_train, y_train)
+    acc = accuracy_score(y_test, pipe.predict(X_test))
+    print(f"{kernel:>6} kernel -> accuracy {acc:.3f}")
+
+# 4. Want probabilities? SVC needs probability=True (a bit slower)
+prob_pipe = Pipeline([
+    ("scaler", StandardScaler()),
+    ("svc", SVC(kernel="rbf", C=1.0, probability=True)),
+]).fit(X_train, y_train)
+print("\nFirst 3 probabilities:")
+print(prob_pipe.predict_proba(X_test[:3]).round(3))</code></pre>
+      </div>
+      <p><strong>What you should see:</strong> both kernels score ~0.96–0.98 on this dataset. On harder, non-linear problems the <span class="inline">rbf</span> kernel typically pulls ahead of <span class="inline">linear</span>.</p>
+
+      <h2>Strengths and weaknesses</h2>
+      <table class="tbl">
+        <tr><th>Strengths</th><th>Weaknesses</th></tr>
+        <tr><td>Very effective in high dimensions (e.g. text)</td><td>Slow to train on large datasets (10k+ rows)</td></tr>
+        <tr><td>Flexible via kernels; strong with clear margins</td><td>Needs careful scaling and tuning of C/gamma</td></tr>
+        <tr><td>Robust to overfitting in high-dimensional spaces</td><td>Probabilities aren't native; less interpretable</td></tr>
+      </table>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>An SVM finds the boundary with the <strong>widest margin</strong>; the closest points (support vectors) define it.</li>
+          <li>The <strong>kernel trick</strong> lets it draw curved boundaries — <span class="inline">linear</span> for simple/high-dim, <span class="inline">rbf</span> for complex.</li>
+          <li>Tune <strong>C</strong> (margin softness) and <strong>gamma</strong> (rbf reach) to balance fit vs generalisation.</li>
+          <li><strong>Always scale</strong> features (use a Pipeline).</li>
+          <li>Great for small/medium and high-dimensional data; slow on very large datasets.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What does an SVM try to maximise when choosing a boundary?</li>
+          <li>What are support vectors?</li>
+          <li>When would you choose an <span class="inline">rbf</span> kernel over a <span class="inline">linear</span> one?</li>
+          <li>Why must features be scaled before training an SVM?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="4-4-svm.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

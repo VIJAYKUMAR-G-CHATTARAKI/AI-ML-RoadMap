@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Activations, losses &amp; optimizers · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 5 · Deep Learning</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 5 · Lesson 2</span>
+      <h1>Activations, losses &amp; optimizers</h1>
+      <p class="lead">Three choices shape how a network learns: the <strong>activation</strong> (its non-linearity), the <strong>loss</strong> (how wrong it is), and the <strong>optimizer</strong> (how it improves). Here's how to pick each.</p>
+
+      <h2>Activation functions</h2>
+      <p>The activation adds non-linearity after each neuron. The three you'll use most:</p>
+      <table class="tbl">
+        <tr><th>Function</th><th>Output range</th><th>Use it…</th></tr>
+        <tr><td><strong>ReLU</strong> — max(0, x)</td><td>0 to ∞</td><td>In hidden layers — the default; fast, avoids vanishing gradients</td></tr>
+        <tr><td><strong>Sigmoid</strong></td><td>0 to 1</td><td>Output of a <em>binary</em> classifier (a probability)</td></tr>
+        <tr><td><strong>Softmax</strong></td><td>sums to 1</td><td>Output of a <em>multi-class</em> classifier (a probability per class)</td></tr>
+        <tr><td><strong>Tanh</strong></td><td>−1 to 1</td><td>Sometimes in RNNs; zero-centred alternative to sigmoid</td></tr>
+      </table>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">activations.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy as np
+
+def relu(z):    return np.maximum(0, z)
+def sigmoid(z): return 1 / (1 + np.exp(-z))
+def softmax(z):
+    e = np.exp(z - z.max())   # subtract max for numerical stability
+    return e / e.sum()
+
+print("relu   :", relu(np.array([-2, -1, 0, 1, 2])))      # [0 0 0 1 2]
+print("sigmoid:", sigmoid(np.array([-2.0, 0.0, 2.0])).round(3))  # [0.119 0.5 0.881]
+print("softmax:", softmax(np.array([2.0, 1.0, 0.1])).round(3))   # [0.659 0.242 0.099]</code></pre>
+      </div>
+      <p><strong>Verified output:</strong> ReLU zeros the negatives; sigmoid squashes to (0,1) with 0 → 0.5; softmax turns scores into probabilities that sum to 1.0. <strong>Rule of thumb:</strong> ReLU everywhere in hidden layers, sigmoid for binary output, softmax for multi-class output.</p>
+      <div class="note"><b>Why ReLU dominates hidden layers:</b> sigmoid/tanh "saturate" — their gradient flattens to almost zero for large inputs, so learning stalls deep in big networks (the <em>vanishing gradient</em> problem). ReLU's gradient is a clean 1 for positive inputs, letting gradients flow. Variants like Leaky ReLU and GELU refine it.</div>
+
+      <h2>Loss functions — measuring "how wrong"</h2>
+      <p>The loss is the single number training drives down (Lesson 2.5). Pick it by task:</p>
+      <table class="tbl">
+        <tr><th>Task</th><th>Loss</th><th>Why</th></tr>
+        <tr><td>Regression (numbers)</td><td><strong>MSE</strong> / MAE</td><td>Penalises distance from the true value</td></tr>
+        <tr><td>Binary classification</td><td><strong>Binary cross-entropy</strong></td><td>Penalises confident wrong probabilities heavily</td></tr>
+        <tr><td>Multi-class classification</td><td><strong>Categorical cross-entropy</strong></td><td>Same idea across many classes (pairs with softmax)</td></tr>
+      </table>
+      <p><strong>Cross-entropy</strong> is the workhorse for classification: it rewards the model for putting high probability on the correct class and punishes confident mistakes far more than timid ones.</p>
+
+      <h2>Optimizers — how the network improves</h2>
+      <p>The optimizer applies gradient descent (Lesson 2.5) to update the weights. The main ones:</p>
+      <table class="tbl">
+        <tr><th>Optimizer</th><th>What it adds</th></tr>
+        <tr><td><strong>SGD</strong></td><td>Plain stochastic gradient descent on mini-batches</td></tr>
+        <tr><td><strong>SGD + momentum</strong></td><td>Remembers recent direction to roll through flat spots and small bumps</td></tr>
+        <tr><td><strong>Adam</strong></td><td>Adaptive per-parameter step sizes + momentum — the go-to default</td></tr>
+      </table>
+      <div class="key"><b>Practical defaults:</b> start with <strong>Adam</strong> at a learning rate of <span class="inline">0.001</span>. If training is unstable, lower the learning rate; if it's slow, raise it a little. The learning rate remains the most important single knob (Lesson 2.5).</div>
+
+      <h2>Putting the three together</h2>
+      <p>A typical image classifier: <strong>ReLU</strong> in the hidden layers, <strong>softmax</strong> on the output, <strong>cross-entropy</strong> loss, optimised with <strong>Adam</strong>. A house-price regressor: <strong>ReLU</strong> hidden layers, <em>no</em> activation on the single output node, <strong>MSE</strong> loss, Adam. You'll wire exactly these up in PyTorch next.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li><strong>ReLU</strong> for hidden layers; <strong>sigmoid</strong> for binary output; <strong>softmax</strong> for multi-class output.</li>
+          <li>ReLU avoids the <strong>vanishing gradient</strong> that stalls sigmoid/tanh in deep nets.</li>
+          <li>Loss: <strong>MSE</strong> for regression, <strong>cross-entropy</strong> for classification.</li>
+          <li>Optimizer: default to <strong>Adam</strong> at lr 0.001; momentum helps SGD.</li>
+          <li>Activation + loss + optimizer are chosen together to match the task.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Which activation goes on the output of a 10-class classifier, and why?</li>
+          <li>What is the vanishing gradient problem, and which activation helps avoid it?</li>
+          <li>Which loss would you use for predicting house prices?</li>
+          <li>What's a sensible default optimizer and learning rate?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="5-2-activations.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

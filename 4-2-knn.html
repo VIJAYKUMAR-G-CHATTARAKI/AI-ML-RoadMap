@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>k-Nearest Neighbours · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 4 · Classical ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 4 · Lesson 2</span>
+      <h1>k-Nearest Neighbours (kNN)</h1>
+      <p class="lead">The most intuitive algorithm in ML: to classify something new, look at the k most similar examples you've already seen, and go with the majority.</p>
+
+      <h2>The idea</h2>
+      <p>"You are like your neighbours." To predict the label of a new point, kNN finds the <strong>k</strong> closest training points (by distance) and takes a <strong>majority vote</strong> of their labels. For regression, it averages their values instead.</p>
+      <div class="analogy"><b>Analogy.</b> You move to a new street and want to guess if it's a quiet area. You look at the 5 nearest houses: if 4 are quiet families and 1 is a party house, you guess "quiet." That's k=5 nearest-neighbours voting.</div>
+      <p>There's no real "training" — kNN just memorises the data and does all the work at prediction time (it's a "lazy learner"). That makes it dead simple but slow on very large datasets.</p>
+
+      <h2>Two things make or break kNN</h2>
+      <h3>1. The choice of k</h3>
+      <ul>
+        <li><strong>Small k</strong> (e.g. 1): very flexible, but jumpy — one weird neighbour can flip the answer (overfitting).</li>
+        <li><strong>Large k</strong>: smoother, more stable, but can blur real boundaries (underfitting).</li>
+        <li>Pick k by trying several and validating. Odd values avoid ties in two-class problems.</li>
+      </ul>
+      <h3>2. Scaling is mandatory</h3>
+      <div class="note"><b>kNN is distance-based, so scaling is not optional.</b> If one feature is "salary" (0–200,000) and another is "age" (0–100), distance is dominated by salary purely because its numbers are bigger. Always put features on the same scale first (Lesson 3.3), or kNN's notion of "nearest" is meaningless.</div>
+
+      <h2>Mini-project: classify iris flowers</h2>
+      <p>The iris dataset has 150 flowers, each with 4 measurements, belonging to 3 species. A perfect, tiny playground for kNN.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">project_knn.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+
+# 1. Data: 4 flower measurements -> one of 3 species
+data = load_iris(as_frame=True)
+X, y = data.data, data.target
+
+# 2. Split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+# 3. Pipeline: scale (essential for kNN!) then classify
+pipe = Pipeline([
+    ("scaler", StandardScaler()),
+    ("knn", KNeighborsClassifier(n_neighbors=5)),
+])
+pipe.fit(X_train, y_train)
+print("Accuracy (k=5):", round(accuracy_score(y_test, pipe.predict(X_test)), 3))
+
+# 4. How does k affect performance? Try several.
+print("\nEffect of k:")
+for k in [1, 3, 5, 7, 9, 15]:
+    p = Pipeline([("s", StandardScaler()),
+                  ("knn", KNeighborsClassifier(n_neighbors=k))]).fit(X_train, y_train)
+    print(f"  k={k:2d} -> accuracy {p.score(X_test, y_test):.3f}")
+
+# 5. Predict a brand-new flower
+new_flower = [[5.1, 3.5, 1.4, 0.2]]   # sepal/petal length & width
+print("\nPredicted species index:", pipe.predict(new_flower)[0])</code></pre>
+      </div>
+      <p><strong>What you should see:</strong> accuracy around <strong>0.93</strong> at k=5 (this particular split lands at 0.933), with the k-sweep showing how the score shifts as k changes — run it and pick the best k. The new flower's measurements are classic <em>setosa</em>, so it predicts class 0.</p>
+      <div class="note"><b>A harmless warning you may see:</b> predicting on a plain Python list (<span class="inline">[[5.1, 3.5, 1.4, 0.2]]</span>) can print <em>"X does not have valid feature names"</em>, because the scaler was fit on a named DataFrame. It's safe to ignore — the prediction is still correct. To silence it, pass a DataFrame with the same column names.</div>
+
+      <h2>Strengths and weaknesses</h2>
+      <table class="tbl">
+        <tr><th>Strengths</th><th>Weaknesses</th></tr>
+        <tr><td>Simple, intuitive, no training step</td><td>Slow to predict on large datasets (compares to all points)</td></tr>
+        <tr><td>Naturally handles multi-class problems</td><td>Needs scaling; sensitive to irrelevant features</td></tr>
+        <tr><td>No assumptions about data shape</td><td>Struggles in very high dimensions ("curse of dimensionality")</td></tr>
+      </table>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>kNN classifies by majority vote of the <strong>k nearest</strong> training points (averages for regression).</li>
+          <li>It's a <strong>lazy learner</strong> — no training, all the work happens at prediction time.</li>
+          <li><strong>Always scale</strong> features first; kNN is distance-based.</li>
+          <li>Tune <strong>k</strong>: too small overfits, too large underfits. Validate to choose.</li>
+          <li>Great for small, low-dimensional datasets; slow and shaky for big or high-dimensional ones.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>In one sentence, how does kNN make a prediction?</li>
+          <li>Why must you scale features before using kNN?</li>
+          <li>What happens to the decision boundary as k gets very large?</li>
+          <li>Why is kNN called a "lazy" learner?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="4-2-knn.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

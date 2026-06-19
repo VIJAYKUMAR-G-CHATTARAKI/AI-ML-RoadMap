@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>How to use this guide · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 0 · Orientation</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 0 · Lesson 1</span>
+      <h1>How to use this guide</h1>
+      <p class="lead">A two-minute read that will make the next 100 pages far more effective. Don't skip it.</p>
+
+      <h2>Who this is for</h2>
+      <p>This guide assumes <strong>no prior knowledge of AI, machine learning, or even programming</strong>. If you can use a computer and you're willing to type commands and run code, you can follow it. It takes you from "what is AI?" to training neural networks, working with large language models, and deploying a real app.</p>
+      <p>If you already code, you can move quickly through Module 1 (Python) and skim the parts you know. The guide is linear but modular — jump around using the sidebar whenever you like.</p>
+
+      <h2>How the guide is structured</h2>
+      <p>The course is split into <strong>ten modules</strong>, each containing several lessons. Every lesson follows the same rhythm so you always know what to expect:</p>
+      <table class="tbl">
+        <tr><th>Part</th><th>What it does</th></tr>
+        <tr><td>Explanation</td><td>The concept in plain English, with analogies — the "why", not just the "what".</td></tr>
+        <tr><td>Worked example</td><td>The idea applied to real numbers or real data so it becomes concrete.</td></tr>
+        <tr><td>Code</td><td>Short, runnable Python you should actually type and run.</td></tr>
+        <tr><td>Key takeaways</td><td>The handful of things to remember if you forget everything else.</td></tr>
+        <tr><td>Test yourself</td><td>A few questions to check the idea stuck before you move on.</td></tr>
+      </table>
+
+      <h2>The one rule that matters: read, then <em>do</em></h2>
+      <p>You cannot learn to ride a bike by reading about bikes, and you cannot learn ML by only reading. The single biggest predictor of whether you'll actually learn is whether you <strong>run the code yourself</strong> — and then break it, change it, and see what happens.</p>
+      <div class="analogy"><b>Analogy.</b> Reading this guide without coding is like watching cooking videos and expecting to become a chef. The watching helps — but the skill lives in your hands, built by doing it badly, then less badly, then well.</div>
+
+      <h2>How much time will this take?</h2>
+      <p>Honestly: <strong>a few months of steady, part-time effort</strong> to get genuinely competent — not a weekend. Here's a realistic range depending on your pace:</p>
+      <ul>
+        <li><strong>Intensive</strong> (15–20 hrs/week): ~6–8 weeks to work through everything with the projects.</li>
+        <li><strong>Steady</strong> (5–8 hrs/week): ~3–4 months.</li>
+        <li><strong>Casual</strong> (2–3 hrs/week): ~6 months.</li>
+      </ul>
+      <p>The page count ("100+ pages") is the <em>reading</em>; the real time is in the doing. That's normal and it's how everyone learns this.</p>
+
+      <h2>The mindset that gets people through</h2>
+      <ul>
+        <li><strong>Confusion is the job.</strong> Every practitioner — including experts — feels lost regularly and googles error messages daily. Feeling stuck is not failure; it's the sensation of learning.</li>
+        <li><strong>Go slow on foundations.</strong> Modules 0–3 (Python, math intuition, data) feel less exciting than neural networks, but skipping them is the #1 reason people stall later.</li>
+        <li><strong>Small and consistent beats big and rare.</strong> 45 focused minutes a day beats one frantic 6-hour Sunday.</li>
+        <li><strong>Build things.</strong> A finished, imperfect project teaches more than three perfect tutorials.</li>
+      </ul>
+
+      <h2>Tracking your progress</h2>
+      <p>At the bottom of every lesson there's a <strong>“Mark this lesson complete”</strong> checkbox. Tick it when you've read the lesson <em>and</em> run its code. The progress bar at the top of every page fills as you go, and completed lessons get a ✓ in the sidebar. Your progress is saved in your browser, so it's there when you come back.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>No prior knowledge needed — but you must run the code, not just read.</li>
+          <li>Ten modules, lessons with a consistent structure; use the sidebar freely.</li>
+          <li>Plan for months of steady practice; confusion along the way is normal.</li>
+          <li>Foundations first. Consistency beats cramming.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What's the single most important thing you must do with each lesson's code?</li>
+          <li>Why shouldn't you rush through Modules 0–3?</li>
+          <li>True or false: feeling confused means you're not cut out for this.</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="0-1-how-to-use.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

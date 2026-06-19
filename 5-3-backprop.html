@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Backpropagation explained · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 5 · Deep Learning</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 5 · Lesson 3</span>
+      <h1>Backpropagation explained</h1>
+      <p class="lead">Backpropagation is how a network figures out which weights to blame for its mistakes — and therefore how to fix them. It's the algorithm that makes deep learning possible.</p>
+
+      <h2>The training loop (four steps)</h2>
+      <p>Every neural network trains by repeating four steps over and over:</p>
+      <ol>
+        <li><strong>Forward pass</strong> — run inputs through the network to get a prediction.</li>
+        <li><strong>Loss</strong> — measure how wrong that prediction is (one number).</li>
+        <li><strong>Backward pass (backprop)</strong> — compute how much each weight contributed to the error.</li>
+        <li><strong>Update</strong> — nudge each weight opposite its gradient (gradient descent, Lesson 2.5).</li>
+      </ol>
+
+      <h2>What backprop actually does</h2>
+      <p>Backprop answers one question for every weight in the network: <em>"if I changed this weight a tiny bit, how would the final error change?"</em> That's the gradient of the loss with respect to that weight.</p>
+      <p>Computing it directly for millions of weights would be impossibly slow. Backprop is the efficient trick: it computes the error at the output, then works <strong>backward</strong> layer by layer, reusing each layer's result via the <strong>chain rule</strong> (Lesson 2.2). One backward sweep gives the gradient for <em>every</em> weight.</p>
+      <div class="analogy"><b>Analogy.</b> A company misses its targets. Blame flows backward: the result depended on the sales team, whose performance depended on marketing, which depended on the budget. Backprop traces the final error back through each layer, assigning each its share of responsibility — and that share tells each weight which way to move.</div>
+
+      <h2>See it learn XOR from scratch (verified, offline)</h2>
+      <p>Here is a complete neural network — forward pass, loss, backprop, and weight updates — in pure NumPy, with no framework. It learns XOR, the problem a single layer <em>cannot</em> solve. Watch the loss collapse.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">backprop_from_scratch.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy as np
+np.random.seed(42)
+
+# XOR: output is 1 only when the two inputs differ
+X = np.array([[0,0],[0,1],[1,0],[1,1]], dtype=float)
+y = np.array([[0],  [1],  [1],  [0]],  dtype=float)
+
+def sig(z):
+    return 1 / (1 + np.exp(-z))
+
+# weights: 2 inputs -> 4 hidden -> 1 output
+W1 = np.random.randn(2, 4); b1 = np.zeros((1, 4))
+W2 = np.random.randn(4, 1); b2 = np.zeros((1, 1))
+lr = 0.5
+
+for epoch in range(10001):
+    # 1. FORWARD
+    a1 = sig(X @ W1 + b1)       # hidden layer
+    a2 = sig(a1 @ W2 + b2)      # output layer
+
+    # 2. LOSS (mean squared error)
+    loss = np.mean((a2 - y) ** 2)
+
+    # 3. BACKWARD (chain rule, layer by layer)
+    d2 = (a2 - y) * a2 * (1 - a2)        # error at output
+    dW2 = a1.T @ d2; db2 = d2.sum(0, keepdims=True)
+    d1 = (d2 @ W2.T) * a1 * (1 - a1)     # error pushed back to hidden
+    dW1 = X.T @ d1; db1 = d1.sum(0, keepdims=True)
+
+    # 4. UPDATE (step opposite the gradient)
+    W2 -= lr * dW2; b2 -= lr * db2
+    W1 -= lr * dW1; b1 -= lr * db1
+
+    if epoch % 2500 == 0:
+        print(f"epoch {epoch:5d}  loss {loss:.4f}")
+
+print("Predictions:", a2.ravel().round(2), " (target: 0, 1, 1, 0)")</code></pre>
+      </div>
+      <p><strong>Verified output:</strong></p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">output</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-text">epoch     0  loss 0.2832
+epoch  2500  loss 0.0018
+epoch  5000  loss 0.0005
+epoch  7500  loss 0.0003
+epoch 10000  loss 0.0002
+Predictions: [0.01 0.99 0.98 0.02]  (target: 0, 1, 1, 0)</code></pre>
+      </div>
+      <p>The loss falls from 0.28 to nearly zero, and the predictions <strong>[0.01, 0.99, 0.98, 0.02]</strong> match the XOR targets almost exactly. You just trained a neural network with nothing but NumPy and the chain rule — that's the entire engine of deep learning, and frameworks like PyTorch simply automate these four steps at massive scale.</p>
+
+      <h2>What frameworks automate</h2>
+      <p>The backward pass above was hand-derived for this tiny network. For a real 50-layer model, deriving it by hand is hopeless. Frameworks provide <strong>automatic differentiation (autograd)</strong>: you write only the forward pass, and they compute the entire backward pass for you. That's the subject of the next lesson.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Training loops four steps: <strong>forward → loss → backward → update</strong>.</li>
+          <li><strong>Backprop</strong> computes how each weight affects the loss by sweeping the error backward via the chain rule.</li>
+          <li>One backward pass yields the gradient for every weight — efficiently.</li>
+          <li>A full network is trainable in pure NumPy; the math is just the chain rule + gradient descent.</li>
+          <li>Frameworks automate the backward pass via <strong>autograd</strong> — you write only the forward pass.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>List the four steps of the training loop.</li>
+          <li>In one sentence, what does backpropagation compute?</li>
+          <li>Which calculus rule does backprop rely on?</li>
+          <li>What does "automatic differentiation" save you from doing by hand?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="5-3-backprop.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

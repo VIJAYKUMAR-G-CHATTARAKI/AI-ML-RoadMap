@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Naive Bayes · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 4 · Classical ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 4 · Lesson 5</span>
+      <h1>Naive Bayes</h1>
+      <p class="lead">A fast, surprisingly effective classifier built straight from Bayes' theorem. It's the classic choice for text — spam filters, sentiment, topic tagging.</p>
+
+      <h2>The idea</h2>
+      <p>Naive Bayes uses <strong>Bayes' theorem</strong> (Lesson 2.3) to compute the probability of each class given the features, then picks the most likely class. For an email, it asks: "Given these words, is P(spam) or P(not spam) higher?"</p>
+      <p>The "<strong>naive</strong>" part is a simplifying assumption: it treats every feature as <em>independent</em> of the others. That's rarely true in reality (the words "free" and "money" often appear together), but the model works remarkably well anyway — and the assumption makes it extremely fast and able to learn from little data.</p>
+      <div class="analogy"><b>Analogy.</b> A doctor estimating a diagnosis by combining symptoms, pretending each symptom is independent evidence. It's a rough assumption, but multiplying the clues together still points reliably at the right answer most of the time.</div>
+
+      <h2>Which Naive Bayes?</h2>
+      <table class="tbl">
+        <tr><th>Variant</th><th>Use for</th></tr>
+        <tr><td><strong>GaussianNB</strong></td><td>Continuous numeric features (assumes a bell-curve per feature)</td></tr>
+        <tr><td><strong>MultinomialNB</strong></td><td>Counts — especially word counts in text (the spam-filter classic)</td></tr>
+        <tr><td><strong>BernoulliNB</strong></td><td>Binary features (word present / absent)</td></tr>
+      </table>
+
+      <h2>Mini-project 1: numeric features (GaussianNB)</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">project_nb_numeric.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+from sklearn.metrics import accuracy_score
+
+data = load_breast_cancer(as_frame=True)
+X, y = data.data, data.target
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+nb = GaussianNB()
+nb.fit(X_train, y_train)
+print("Accuracy:", round(accuracy_score(y_test, nb.predict(X_test)), 3))   # ~0.939</code></pre>
+      </div>
+      <p>One of the simplest models in the library, yet it scores ~0.94 here in milliseconds. That speed is why Naive Bayes is a great baseline.</p>
+
+      <h2>Mini-project 2: text classification (MultinomialNB)</h2>
+      <p>This is where Naive Bayes shines. We turn text into word counts with <span class="inline">CountVectorizer</span>, then classify. It runs fully offline on a tiny inline dataset.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">project_nb_text.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import Pipeline
+
+# tiny spam dataset (1 = spam, 0 = normal)
+texts = [
+    "free money now claim your prize",
+    "win a free reward today",
+    "limited offer free cash winner",
+    "meeting rescheduled to noon tomorrow",
+    "can you review the project report",
+    "lunch with the team on friday",
+]
+labels = [1, 1, 1, 0, 0, 0]
+
+# Pipeline: text -> word counts -> Naive Bayes
+clf = Pipeline([
+    ("vectorizer", CountVectorizer()),
+    ("nb", MultinomialNB()),
+])
+clf.fit(texts, labels)
+
+tests = ["free prize claim now", "team report meeting tomorrow"]
+for t, p in zip(tests, clf.predict(tests)):
+    print(("SPAM" if p == 1 else "OK  "), "-", t)
+# SPAM - free prize claim now
+# OK   - team report meeting tomorrow</code></pre>
+      </div>
+      <p>With only six training examples, it already separates spam from normal mail. On real datasets of thousands of emails it's both fast and strong — which is exactly why early spam filters used it.</p>
+
+      <h2>Strengths and weaknesses</h2>
+      <table class="tbl">
+        <tr><th>Strengths</th><th>Weaknesses</th></tr>
+        <tr><td>Extremely fast to train and predict</td><td>The independence assumption is usually false</td></tr>
+        <tr><td>Works well with little data and many features</td><td>Probabilities can be poorly calibrated</td></tr>
+        <tr><td>Excellent baseline for text</td><td>Often beaten by trees/boosting on tabular data</td></tr>
+      </table>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Naive Bayes applies <strong>Bayes' theorem</strong>, assuming features are independent ("naive").</li>
+          <li>Despite that rough assumption, it's fast, data-efficient, and a strong <strong>text</strong> baseline.</li>
+          <li>Pick the variant by data type: <strong>Gaussian</strong> (numeric), <strong>Multinomial</strong> (word counts), <strong>Bernoulli</strong> (binary).</li>
+          <li>Pair <span class="inline">CountVectorizer</span> (or TF-IDF) with <span class="inline">MultinomialNB</span> for text.</li>
+          <li>Use it as a quick baseline; reach for boosting/forests when you need more on tabular data.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What is the "naive" assumption in Naive Bayes?</li>
+          <li>Which variant would you use for word-count text features?</li>
+          <li>Why is Naive Bayes a good choice when you have little training data?</li>
+          <li>What does <span class="inline">CountVectorizer</span> do before the classifier sees the text?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="4-5-naive-bayes.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

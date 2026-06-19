@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Set up your tools · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 0 · Orientation</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 0 · Lesson 3</span>
+      <h1>Set up your tools</h1>
+      <p class="lead">Install Python, create an isolated environment, and get a place to write code. Do this once — everything in later modules depends on it.</p>
+
+      <h2>Step 1 — Install Python</h2>
+      <p>Python is the language used throughout this guide. You only install it once.</p>
+      <p><strong>On Windows:</strong></p>
+      <ol>
+        <li>Open <a href="https://www.python.org/downloads/">python.org/downloads</a> and click the big yellow <strong>“Download Python 3.x.x”</strong> button.</li>
+        <li>Open the downloaded <span class="inline">.exe</span> file.</li>
+        <li><strong style="color:#ea580c">The most important step:</strong> at the bottom of the first installer window, tick <strong>“Add python.exe to PATH”</strong> <em>before</em> clicking anything else. This lets you type <span class="inline">python</span> in any terminal; skipping it causes the "not recognized" error.</li>
+        <li>Click <strong>“Install Now”</strong>, wait, then <strong>Close</strong>.</li>
+      </ol>
+      <p><strong>On macOS:</strong> download the macOS installer from the same page and run it (PATH is handled for you), or run <span class="inline">brew install python</span> if you use Homebrew.</p>
+      <div class="note"><b>Forgot to tick "Add to PATH"?</b> Easiest fix: re-run the installer, choose <strong>Modify</strong>, and tick <strong>“Add Python to environment variables.”</strong> Manual fix (Windows): press <span class="inline">Win</span>, search <em>environment variables</em>, open <strong>Edit the system environment variables → Environment Variables → </strong> select <strong>Path</strong> under <em>User variables</em> → <strong>Edit → New</strong>, and add your Python folder and its <span class="inline">\Scripts\</span> sub-folder. Then reopen the terminal.</div>
+
+      <h2>Step 2 — Open a terminal</h2>
+      <p>The terminal is where you'll type commands.</p>
+      <ul>
+        <li><strong>Windows 11:</strong> right-click <strong>Start</strong> → <strong>Terminal</strong> (or search <em>PowerShell</em>).</li>
+        <li><strong>macOS:</strong> press <span class="inline">Cmd</span>+<span class="inline">Space</span>, type <em>Terminal</em>, Enter.</li>
+      </ul>
+
+      <h2>Step 3 — Verify Python works</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">terminal</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-bash">python --version
+pip --version</code></pre>
+      </div>
+      <div class="note"><b>Success looks like</b> <span class="inline">Python 3.12.x</span> and a pip version. If you see <em>"'python' is not recognized"</em>, the PATH wasn't set — use the fix above, then close and reopen the terminal. On Windows you can also try <span class="inline">py --version</span>.</div>
+
+      <h2>Step 4 — Create a project folder and virtual environment</h2>
+      <p>A <strong>virtual environment</strong> ("venv") is a private box for this project's packages so they never clash with other projects. Create it once; activate it every time you work.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">terminal</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-bash"># go to your home folder, make a project folder, enter it
+cd ~
+mkdir aiml-course
+cd aiml-course
+
+# create the virtual environment (one time)
+python -m venv venv
+
+# activate it -- Windows (PowerShell):
+venv\Scripts\Activate.ps1
+
+# activate it -- macOS / Linux:
+source venv/bin/activate</code></pre>
+      </div>
+      <div class="note"><b>Windows snag:</b> if PowerShell says <em>"running scripts is disabled on this system"</em>, run this once then activate again:<br/><span class="inline">Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</span>. When activation works you'll see <span class="inline">(venv)</span> at the start of your prompt.</div>
+
+      <h2>Step 5 — Install the core libraries</h2>
+      <p>With the venv active, install the tools used across the guide:</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">terminal</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-bash">pip install numpy pandas matplotlib seaborn scikit-learn jupyter joblib</code></pre>
+      </div>
+      <p>Deep-learning and NLP libraries (PyTorch, NLTK, etc.) are larger — we'll install those in the modules that need them, so you don't download ~2&nbsp;GB before you have to.</p>
+
+      <h2>Step 6 — Choose where to write code</h2>
+      <table class="tbl">
+        <tr><th>Option</th><th>Best for</th><th>How to start</th></tr>
+        <tr><td><strong>Jupyter Notebook</strong></td><td>Learning, experimenting, seeing output and charts inline</td><td>Run <span class="inline">jupyter notebook</span> in your activated venv</td></tr>
+        <tr><td><strong>VS Code</strong></td><td>Writing real scripts and projects</td><td>Install from <a href="https://code.visualstudio.com">code.visualstudio.com</a> + the Python extension</td></tr>
+        <tr><td><strong>Plain <span class="inline">.py</span> files</strong></td><td>Simplicity — any text editor</td><td>Save a file, run <span class="inline">python file.py</span></td></tr>
+      </table>
+      <p>For learning, <strong>Jupyter is the friendliest</strong> — you run code in small cells and see results immediately. We'll use it from Module 1 onward.</p>
+
+      <h2>Step 7 — Confirm everything works</h2>
+      <p>Run this quick check (in Jupyter or a <span class="inline">.py</span> file). If it prints a version with no errors, you're ready:</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">check_setup.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy, pandas, sklearn, matplotlib
+print("All set! scikit-learn version:", sklearn.__version__)</code></pre>
+      </div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Install Python <strong>with "Add to PATH" ticked</strong> — this is the step beginners miss.</li>
+          <li>Always work inside an activated <span class="inline">venv</span> — look for <span class="inline">(venv)</span> in your prompt.</li>
+          <li>Install heavy libraries only when a module needs them.</li>
+          <li>Jupyter is the best place to learn; VS Code for building projects.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What does ticking "Add Python to PATH" actually let you do?</li>
+          <li>What is a virtual environment <em>for</em>, and how do you know it's active?</li>
+          <li>Which tool is friendliest for learning, and why?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="0-3-setup.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

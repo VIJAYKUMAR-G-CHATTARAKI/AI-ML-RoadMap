@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Word &amp; sentence embeddings · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 6 · NLP</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 6 · Lesson 2</span>
+      <h1>Word &amp; sentence embeddings</h1>
+      <p class="lead">Embeddings were the breakthrough that let machines capture <em>meaning</em>. They represent words as points in space, positioned so that similar meanings sit close together.</p>
+
+      <h2>The problem embeddings solve</h2>
+      <p>To bag-of-words, every word is an isolated slot — "car" and "automobile" are as unrelated as "car" and "banana". And the vectors are huge and mostly zero (one slot per vocabulary word). Embeddings fix both: each word becomes a <strong>dense vector</strong> of a few hundred numbers, learned so that <strong>meaning maps to geometry</strong>.</p>
+      <div class="analogy"><b>Analogy.</b> Imagine a giant map where every word is a pin. Words with similar meanings are pinned close together — "cat", "kitten", and "feline" cluster in one neighbourhood; "car", "truck", "vehicle" in another. Embeddings are the coordinates of those pins, learned automatically from how words are used.</div>
+
+      <h2>How are they learned?</h2>
+      <p>From context. The guiding principle (the "distributional hypothesis") is: <em>words used in similar contexts have similar meanings</em>. Algorithms like <strong>word2vec</strong> and <strong>GloVe</strong> scan enormous text and learn vectors such that words appearing in similar surroundings end up with similar vectors. You rarely train these yourself — you download pretrained ones or use a model that includes them.</p>
+
+      <h2>Measuring similarity: cosine similarity</h2>
+      <p>To ask "how similar are two words?", measure the angle between their vectors with <strong>cosine similarity</strong>: 1.0 = identical direction (very similar), 0 = unrelated (perpendicular), −1 = opposite. Here it is on toy 4-dimensional "concept" vectors (real ones have ~300 dimensions):</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">embeddings_demo.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy as np
+
+# toy embeddings -- dims loosely mean [royalty, male, female, fruit]
+emb = {
+    "king":  np.array([1, 1, 0, 0], dtype=float),
+    "queen": np.array([1, 0, 1, 0], dtype=float),
+    "man":   np.array([0, 1, 0, 0], dtype=float),
+    "woman": np.array([0, 0, 1, 0], dtype=float),
+    "apple": np.array([0, 0, 0, 1], dtype=float),
+}
+
+def cosine(a, b):
+    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))
+
+print("king vs queen:", round(cosine(emb["king"], emb["queen"]), 3))  # 0.5
+print("king vs apple:", round(cosine(emb["king"], emb["apple"]), 3))  # 0.0</code></pre>
+      </div>
+      <p><strong>Verified output:</strong> <span class="inline">king vs queen = 0.5</span> (they share "royalty"), <span class="inline">king vs apple = 0.0</span> (nothing in common). The geometry encodes meaning.</p>
+
+      <h2>The famous analogy: king − man + woman ≈ queen</h2>
+      <p>Because relationships are captured as <em>directions</em> in the space, you can do arithmetic on meaning. The vector from "man" to "king" (royalty) is the same as from "woman" to "queen" — so <span class="inline">king − man + woman</span> lands on <span class="inline">queen</span>:</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">analogy.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">analogy = emb["king"] - emb["man"] + emb["woman"]
+print("king - man + woman vs queen:", round(cosine(analogy, emb["queen"]), 3))   # 1.0</code></pre>
+      </div>
+      <p><strong>Verified output:</strong> <span class="inline">1.0</span> — the arithmetic lands exactly on "queen". This is the single most famous demonstration that embeddings capture real semantic structure, not just word identity.</p>
+
+      <h2>From words to sentences, and "contextual" embeddings</h2>
+      <p>You can embed whole <strong>sentences</strong> too (average the word vectors, or use a model built for it like Sentence-BERT) — useful for search and clustering documents by meaning.</p>
+      <p>Classic word2vec gives each word <em>one fixed</em> vector — but "bank" means different things in "river bank" and "bank account". Modern <strong>contextual embeddings</strong> (from BERT and other transformers) give a word a <em>different</em> vector depending on its sentence. That leap is powered by the architecture in the next lesson: transformers.</p>
+      <div class="note"><b>Why embeddings matter for LLMs &amp; search:</b> embeddings are the foundation of semantic search and <strong>RAG</strong> (Module 7) — you embed a question and find documents whose embeddings are closest (highest cosine similarity). Understanding them here makes the LLM module click.</div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Embeddings represent words as <strong>dense vectors</strong> where similar meanings are geometrically close.</li>
+          <li>They're learned from context (word2vec, GloVe) — similar usage → similar vectors.</li>
+          <li><strong>Cosine similarity</strong> measures closeness: 1 = same, 0 = unrelated.</li>
+          <li>Relationships are directions, enabling analogy arithmetic (<span class="inline">king − man + woman ≈ queen</span>).</li>
+          <li><strong>Contextual</strong> embeddings (BERT) give a word different vectors per context — and underpin semantic search and RAG.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>How do embeddings represent meaning differently from bag-of-words?</li>
+          <li>What does a cosine similarity of 0 indicate?</li>
+          <li>Why can you do "arithmetic" on word vectors?</li>
+          <li>What's the difference between word2vec and contextual (BERT) embeddings?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="6-2-embeddings.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

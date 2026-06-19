@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PCA &amp; dimensionality reduction · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 4 · Classical ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 4 · Lesson 8</span>
+      <h1>PCA &amp; dimensionality reduction</h1>
+      <p class="lead">When you have dozens or hundreds of features, PCA compresses them into a handful that keep most of the information — for visualisation, speed, and noise reduction.</p>
+
+      <h2>The problem: too many dimensions</h2>
+      <p>High-dimensional data is hard to visualise (you can't plot 30 axes), slow to train, and prone to the <strong>curse of dimensionality</strong> — as features pile up, data becomes sparse and models struggle. <strong>Dimensionality reduction</strong> shrinks the number of features while keeping the signal.</p>
+
+      <h2>What PCA does</h2>
+      <p><strong>Principal Component Analysis</strong> finds new axes — the <strong>principal components</strong> — pointing in the directions where the data varies most. The first component captures the most variation, the second the next-most (at right angles to the first), and so on. You then keep just the top few components and drop the rest.</p>
+      <div class="analogy"><b>Analogy.</b> Photographing a 3D object onto a flat photo: you lose a dimension, but if you pick the best angle you still recognise the object. PCA picks the "best angle" — the projection that preserves the most information.</div>
+      <p>Mathematically it's the eigenvectors of the data's covariance (the linear-algebra preview from Lesson 2.1) — but you never compute that by hand; scikit-learn does it.</p>
+
+      <h2>Mini-project: compress 30 features to 2 (verified, offline)</h2>
+      <p>The breast-cancer dataset has 30 features. We'll squeeze them to just 2 principal components and see how much information survives — and that a model trained on only those 2 still classifies well.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">project_pca.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+
+data = load_breast_cancer(as_frame=True)
+X, y = data.data, data.target          # 30 features
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+# Fit PCA (always scale first!) and see how much variance 2 components keep
+scaler = StandardScaler().fit(X_train)
+pca = PCA(n_components=2).fit(scaler.transform(X_train))
+ratio = pca.explained_variance_ratio_
+print("Variance kept by component:", ratio.round(3))   # e.g. [0.44 0.19]
+print("Total kept by 2 components:", round(ratio.sum(), 3))   # ~0.63
+
+# Train a classifier on just those 2 components
+clf = Pipeline([
+    ("scaler", StandardScaler()),
+    ("pca", PCA(n_components=2)),
+    ("lr", LogisticRegression(max_iter=5000)),
+])
+clf.fit(X_train, y_train)
+print("Accuracy with only 2 of 30 features:", round(accuracy_score(y_test, clf.predict(X_test)), 3))</code></pre>
+      </div>
+      <p><strong>Verified output:</strong> 2 components keep ≈ 63% of the variance (0.444 + 0.189), and a model using only those 2 still scores ≈ <strong>0.95</strong>. You threw away 28 of 30 features and barely lost accuracy — that's the power of PCA.</p>
+
+      <h2>When (and when not) to use PCA</h2>
+      <table class="tbl">
+        <tr><th>Use PCA to…</th><th>Be careful because…</th></tr>
+        <tr><td>Visualise high-dim data in 2D/3D</td><td>Components aren't interpretable (they're mixes of features)</td></tr>
+        <tr><td>Speed up training on many features</td><td>You lose some information (you choose how much)</td></tr>
+        <tr><td>Reduce noise and redundancy</td><td>Always scale first, or big-range features dominate</td></tr>
+        <tr><td>Fight the curse of dimensionality</td><td>Tree-based models often don't need it</td></tr>
+      </table>
+      <div class="note"><b>Choosing the number of components:</b> instead of guessing, ask PCA to keep enough components to retain, say, 95% of the variance: <span class="inline">PCA(n_components=0.95)</span>. It returns however many components that requires.</div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>PCA reduces many features to a few <strong>principal components</strong> along the directions of greatest variance.</li>
+          <li>Use it for <strong>visualisation, speed, and noise reduction</strong>; it's unsupervised (ignores labels).</li>
+          <li><strong>Always scale first.</strong> Check <span class="inline">explained_variance_ratio_</span> to see what you kept.</li>
+          <li>Components aren't human-interpretable — it's a tradeoff of clarity for compactness.</li>
+          <li><span class="inline">PCA(n_components=0.95)</span> keeps enough components for 95% of the variance automatically.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What does the first principal component represent?</li>
+          <li>Give two reasons to use dimensionality reduction.</li>
+          <li>Why must you scale data before PCA?</li>
+          <li>What does <span class="inline">explained_variance_ratio_</span> tell you?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="4-8-pca.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

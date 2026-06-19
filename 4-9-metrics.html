@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Metrics &amp; model evaluation · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 4 · Classical ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 4 · Lesson 9</span>
+      <h1>Metrics &amp; model evaluation</h1>
+      <p class="lead">Training a model is easy; knowing whether it's actually good is the real skill. Pick the wrong metric and you'll ship a model that looks great and fails in the real world.</p>
+
+      <h2>The cardinal rule: accuracy can lie</h2>
+      <p>If 99% of transactions are legitimate, a model that calls <em>everything</em> "legit" scores 99% accuracy — and catches zero fraud. On <strong>imbalanced</strong> problems, accuracy is dangerously misleading. You need metrics that look at the kinds of mistakes being made.</p>
+
+      <h2>The confusion matrix</h2>
+      <p>Every classification metric is built from four counts, laid out in a <strong>confusion matrix</strong>:</p>
+      <table class="tbl">
+        <tr><th></th><th>Predicted Positive</th><th>Predicted Negative</th></tr>
+        <tr><td><strong>Actually Positive</strong></td><td>True Positive (TP)</td><td>False Negative (FN) — a miss</td></tr>
+        <tr><td><strong>Actually Negative</strong></td><td>False Positive (FP) — a false alarm</td><td>True Negative (TN)</td></tr>
+      </table>
+
+      <h2>The four classification metrics that matter</h2>
+      <table class="tbl">
+        <tr><th>Metric</th><th>Formula</th><th>Answers</th></tr>
+        <tr><td><strong>Accuracy</strong></td><td>(TP+TN) / all</td><td>Overall, how often right? (misleads on imbalance)</td></tr>
+        <tr><td><strong>Precision</strong></td><td>TP / (TP+FP)</td><td>When it says "positive", how often is it right?</td></tr>
+        <tr><td><strong>Recall</strong></td><td>TP / (TP+FN)</td><td>Of all real positives, how many did it catch?</td></tr>
+        <tr><td><strong>F1 score</strong></td><td>harmonic mean of precision &amp; recall</td><td>A single balance of the two</td></tr>
+      </table>
+      <div class="note"><b>Precision vs recall — the tradeoff you must reason about:</b> a <em>cancer screen</em> wants high <strong>recall</strong> (never miss a real case, even with some false alarms). A <em>spam filter</em> wants high <strong>precision</strong> (don't send real mail to spam, even if some spam slips through). You usually trade one for the other — choose based on which mistake is costlier.</div>
+
+      <h2>ROC-AUC: performance across all thresholds</h2>
+      <p>Classifiers output a probability; the 0.5 cutoff is just a default. <strong>ROC-AUC</strong> measures how well the model <em>ranks</em> positives above negatives across every possible threshold. 0.5 = random guessing, 1.0 = perfect. It's a great single number for comparing classifiers, especially on imbalanced data.</p>
+
+      <h2>Mini-project: a full evaluation report (verified, offline)</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">project_metrics.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (accuracy_score, confusion_matrix,
+                            classification_report, roc_auc_score)
+
+data = load_breast_cancer(as_frame=True)
+X, y = data.data, data.target
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+pipe = Pipeline([("scaler", StandardScaler()),
+                 ("lr", LogisticRegression(max_iter=5000))]).fit(X_train, y_train)
+
+pred = pipe.predict(X_test)
+proba = pipe.predict_proba(X_test)[:, 1]   # probability of the positive class
+
+print("Accuracy :", round(accuracy_score(y_test, pred), 3))
+print("ROC-AUC  :", round(roc_auc_score(y_test, proba), 3))
+print("\nConfusion matrix:\n", confusion_matrix(y_test, pred))
+print("\n", classification_report(y_test, pred))</code></pre>
+      </div>
+      <p><strong>Verified output:</strong> accuracy ≈ 0.982 and ROC-AUC ≈ 0.995, with a confusion matrix of just one false positive and one false negative. The <span class="inline">classification_report</span> prints precision, recall, and F1 for <em>each</em> class — always read this, not just the headline accuracy.</p>
+
+      <h2>Regression metrics</h2>
+      <p>For predicting numbers, different metrics apply:</p>
+      <table class="tbl">
+        <tr><th>Metric</th><th>Meaning</th></tr>
+        <tr><td><strong>MAE</strong></td><td>Mean Absolute Error — average error size, in the target's units; easy to explain</td></tr>
+        <tr><td><strong>MSE</strong></td><td>Mean Squared Error — punishes big errors more (squared)</td></tr>
+        <tr><td><strong>RMSE</strong></td><td>Root of MSE — back in the target's units; the common default</td></tr>
+        <tr><td><strong>R²</strong></td><td>Fraction of variance explained; 1.0 perfect, 0 = no better than the mean</td></tr>
+      </table>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li><strong>Accuracy lies</strong> on imbalanced data — always look deeper.</li>
+          <li>The <strong>confusion matrix</strong> (TP/FP/FN/TN) is the source of all classification metrics.</li>
+          <li><strong>Precision</strong> = correctness of positive predictions; <strong>recall</strong> = coverage of real positives; <strong>F1</strong> balances them.</li>
+          <li>Choose precision vs recall by which mistake costs more; <strong>ROC-AUC</strong> summarises ranking across thresholds.</li>
+          <li>For regression use <strong>MAE / RMSE</strong> (error size) and <strong>R²</strong> (variance explained).</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Why is accuracy a poor metric for fraud detection?</li>
+          <li>Define precision and recall in one sentence each.</li>
+          <li>For a cancer screening test, would you prioritise precision or recall? Why?</li>
+          <li>What does an ROC-AUC of 0.5 mean?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="4-9-metrics.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

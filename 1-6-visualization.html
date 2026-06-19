@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Visualization with Matplotlib &amp; Seaborn · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 1 · Python for ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 1 · Lesson 6</span>
+      <h1>Visualization with Matplotlib &amp; Seaborn</h1>
+      <p class="lead">A chart reveals in one glance what a table of numbers hides. Plotting is how you understand data before modelling it.</p>
+
+      <h2>The two libraries</h2>
+      <ul>
+        <li><strong>Matplotlib</strong> — the foundational plotting library. Powerful, total control, a bit verbose.</li>
+        <li><strong>Seaborn</strong> — built on top of Matplotlib. Far fewer lines for good-looking statistical charts. You'll reach for it most.</li>
+      </ul>
+      <div class="note"><b>In Jupyter</b> charts appear automatically below the cell. In a <span class="inline">.py</span> script, call <span class="inline">plt.show()</span> to open the chart window, or <span class="inline">plt.savefig("chart.png")</span> to save it to a file.</div>
+
+      <h2>Matplotlib basics</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">matplotlib_basics.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+
+months = ["Jan", "Feb", "Mar", "Apr"]
+sales  = [120, 145, 130, 170]
+
+plt.figure(figsize=(7, 4))      # width, height in inches
+plt.plot(months, sales, marker="o")   # a line chart
+plt.title("Monthly sales")
+plt.xlabel("Month")
+plt.ylabel("Sales")
+plt.grid(True)
+plt.show()</code></pre>
+      </div>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">chart_types.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+
+# bar chart
+plt.bar(["A", "B", "C"], [5, 9, 4]); plt.show()
+
+# scatter plot (relationship between two numeric variables)
+plt.scatter([1, 2, 3, 4], [2, 4, 5, 8]); plt.show()
+
+# histogram (distribution of one variable)
+plt.hist([1, 2, 2, 3, 3, 3, 4, 4, 5], bins=5); plt.show()</code></pre>
+      </div>
+      <table class="tbl">
+        <tr><th>Chart</th><th>Use it to show…</th></tr>
+        <tr><td>Line</td><td>A trend over time or order</td></tr>
+        <tr><td>Bar</td><td>Comparing categories</td></tr>
+        <tr><td>Scatter</td><td>Relationship between two numeric variables</td></tr>
+        <tr><td>Histogram</td><td>The distribution / spread of one variable</td></tr>
+        <tr><td>Box plot</td><td>Spread + outliers, often across groups</td></tr>
+        <tr><td>Heatmap</td><td>A grid of values, e.g. correlations</td></tr>
+      </table>
+
+      <h2>Seaborn — more insight, less code</h2>
+      <p>Seaborn works directly with a DataFrame: you name the columns and it does the rest. Here it is on the Titanic dataset.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">seaborn_demo.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv")
+sns.set_theme(style="whitegrid")
+
+# count of each category
+sns.countplot(data=df, x="Pclass")
+plt.show()
+
+# survival rate by sex (bar shows the average of Survived per group)
+sns.barplot(data=df, x="Sex", y="Survived")
+plt.show()
+
+# distribution split by a category using "hue"
+sns.histplot(data=df, x="Age", hue="Survived", bins=30)
+plt.show()</code></pre>
+      </div>
+
+      <h2>The correlation heatmap — a favourite first step</h2>
+      <p>A heatmap of correlations instantly shows which numeric features move together — useful before modelling.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">heatmap.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import seaborn as sns
+import matplotlib.pyplot as plt
+
+numeric = df[["Survived", "Pclass", "Age", "Fare", "SibSp", "Parch"]]
+corr = numeric.corr()      # correlation matrix (-1 to 1)
+
+sns.heatmap(corr, annot=True, cmap="coolwarm", center=0)
+plt.title("Feature correlations")
+plt.show()</code></pre>
+      </div>
+      <p>Values near <strong>+1</strong> move together, near <strong>−1</strong> move oppositely, near <strong>0</strong> are unrelated. Here you'd see <span class="inline">Fare</span> and <span class="inline">Pclass</span> are negatively correlated (higher class = lower class number = higher fare).</p>
+
+      <h2>Multiple charts in one figure</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">subplots.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+import seaborn as sns
+
+fig, ax = plt.subplots(1, 2, figsize=(11, 4))   # 1 row, 2 charts
+sns.countplot(data=df, x="Survived", ax=ax[0])
+sns.boxplot(data=df, x="Pclass", y="Age", ax=ax[1])
+plt.tight_layout()
+plt.savefig("overview.png", dpi=120)   # save instead of (or as well as) show
+plt.show()</code></pre>
+      </div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Plot <em>before</em> you model — charts expose patterns and problems numbers hide.</li>
+          <li>Matplotlib = control; Seaborn = quick, good-looking statistical plots from a DataFrame.</li>
+          <li>Match the chart to the question: trend → line, compare → bar, relationship → scatter, spread → histogram/box.</li>
+          <li>A correlation <strong>heatmap</strong> is a great first look at how numeric features relate.</li>
+          <li>In scripts, use <span class="inline">plt.show()</span> to display or <span class="inline">plt.savefig()</span> to save.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Which chart best shows the relationship between two numeric variables?</li>
+          <li>What does the <span class="inline">hue</span> argument do in a Seaborn plot?</li>
+          <li>In a correlation heatmap, what does a value near −1 mean?</li>
+          <li>How do you save a chart to a file instead of showing it?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="1-6-visualization.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

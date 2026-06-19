@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CNNs for computer vision · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 5 · Deep Learning</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 5 · Lesson 5</span>
+      <h1>CNNs for computer vision</h1>
+      <p class="lead">Convolutional Neural Networks are how machines see — powering photo tagging, medical imaging, and self-driving cars. They learn visual features directly from raw pixels.</p>
+      <div class="note"><b>About the code here:</b> the PyTorch CNN below needs <span class="inline">pip install torch torchvision</span> and downloads the MNIST dataset on first run, so it isn't executed in this sandbox. It's written to the current API and matches the official examples — run it on your machine (a few minutes on CPU).</div>
+
+      <h2>Why not just a regular network?</h2>
+      <p>A 200×200 colour image has 120,000 numbers. Feeding that into a fully-connected layer means millions of weights, and it treats each pixel independently — ignoring that nearby pixels form edges and shapes. CNNs fix both problems with two ideas: <strong>convolution</strong> and <strong>pooling</strong>.</p>
+
+      <h2>Convolution — sliding feature detectors</h2>
+      <p>A <strong>convolution</strong> slides a small grid of weights (a <strong>filter</strong> or <strong>kernel</strong>, e.g. 3×3) across the image. At each position it computes a dot product, producing a <strong>feature map</strong> that highlights wherever that filter's pattern appears.</p>
+      <div class="analogy"><b>Analogy.</b> A filter is like a tiny stencil you slide over a photo looking for one thing — say, a vertical edge. Wherever the photo matches the stencil, the feature map lights up. The network learns thousands of these stencils itself.</div>
+      <p>Two properties make this powerful:</p>
+      <ul>
+        <li><strong>Parameter sharing</strong> — the same small filter is reused across the whole image, so far fewer weights than a fully-connected layer.</li>
+        <li><strong>Hierarchy</strong> — early layers learn simple features (edges), deeper layers combine them into shapes, then objects (an eye, a wheel, a face).</li>
+      </ul>
+
+      <h2>Pooling — shrink while keeping the signal</h2>
+      <p><strong>Max pooling</strong> takes the maximum over small regions (e.g. 2×2), halving the image size. This keeps the strongest signals, cuts computation, and makes the network a bit robust to small shifts in position.</p>
+
+      <h2>Typical architecture</h2>
+      <p>A CNN stacks <strong>[convolution → activation → pooling]</strong> blocks to extract features, then flattens and passes them to fully-connected layers for the final decision:</p>
+      <p style="text-align:center"><span class="inline">image → conv → relu → pool → conv → relu → pool → flatten → dense → output</span></p>
+
+      <h2>A CNN for handwritten digits (PyTorch)</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">mnist_cnn.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python"># requires: pip install torch torchvision   (downloads MNIST on first run)
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+from torch.utils.data import DataLoader
+from torchvision import datasets, transforms
+
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+tf = transforms.Compose([transforms.ToTensor(),
+                         transforms.Normalize((0.1307,), (0.3081,))])
+train_ds = datasets.MNIST("./data", train=True,  download=True, transform=tf)
+test_ds  = datasets.MNIST("./data", train=False, download=True, transform=tf)
+train_loader = DataLoader(train_ds, batch_size=64, shuffle=True)
+test_loader  = DataLoader(test_ds, batch_size=1000)
+
+class CNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Conv2d(1, 32, 3, padding=1)   # 1 -> 32 feature maps
+        self.conv2 = nn.Conv2d(32, 64, 3, padding=1)  # 32 -> 64
+        self.pool  = nn.MaxPool2d(2, 2)
+        self.fc1   = nn.Linear(64 * 7 * 7, 128)
+        self.fc2   = nn.Linear(128, 10)               # 10 digit classes
+        self.drop  = nn.Dropout(0.25)
+
+    def forward(self, x):
+        x = self.pool(F.relu(self.conv1(x)))   # 28x28 -> 14x14
+        x = self.pool(F.relu(self.conv2(x)))   # 14x14 -> 7x7
+        x = x.view(x.size(0), -1)              # flatten
+        x = self.drop(F.relu(self.fc1(x)))
+        return self.fc2(x)
+
+model = CNN().to(device)
+opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+criterion = nn.CrossEntropyLoss()
+
+for epoch in range(3):
+    model.train()
+    for imgs, labels in train_loader:
+        imgs, labels = imgs.to(device), labels.to(device)
+        opt.zero_grad()
+        loss = criterion(model(imgs), labels)
+        loss.backward()
+        opt.step()
+    # quick test accuracy
+    model.eval(); correct = 0
+    with torch.no_grad():
+        for imgs, labels in test_loader:
+            imgs, labels = imgs.to(device), labels.to(device)
+            correct += (model(imgs).argmax(1) == labels).sum().item()
+    print(f"epoch {epoch}  test acc {100*correct/len(test_ds):.2f}%")
+# reaches ~99% by epoch 3</code></pre>
+      </div>
+      <p>This is the same five-step training loop from Lesson 5.4 — just with convolutional layers. It reaches ~99% accuracy on handwritten digits in a few minutes. The same architecture family (deeper, on bigger images) powers real-world vision.</p>
+
+      <h2>Famous CNN architectures</h2>
+      <p>You'll hear these names — they're milestone CNN designs you can use pretrained (Lesson 5.7): <strong>LeNet</strong> (the original), <strong>AlexNet</strong> (sparked the deep-learning boom in 2012), <strong>VGG</strong>, <strong>ResNet</strong> (introduced "skip connections" enabling very deep nets), and <strong>EfficientNet</strong>.</p>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>CNNs learn visual features from raw pixels — ideal for images.</li>
+          <li><strong>Convolution</strong> slides learnable filters to build feature maps; <strong>pooling</strong> downsamples while keeping signal.</li>
+          <li>Parameter sharing means far fewer weights; layers build an edges → shapes → objects hierarchy.</li>
+          <li>Architecture: stacked conv/pool blocks → flatten → dense → output, trained with the usual loop.</li>
+          <li>Reuse proven designs (ResNet, EfficientNet) rather than inventing your own.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Why are CNNs better than fully-connected nets for images?</li>
+          <li>What does a convolutional filter produce as it slides across an image?</li>
+          <li>What does max pooling do?</li>
+          <li>What pattern do CNN layers learn from shallow to deep?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="5-5-cnn.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

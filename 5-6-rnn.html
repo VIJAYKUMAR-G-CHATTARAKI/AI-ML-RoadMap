@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RNNs &amp; LSTMs for sequences · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 5 · Deep Learning</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 5 · Lesson 6</span>
+      <h1>RNNs &amp; LSTMs for sequences</h1>
+      <p class="lead">Some data is a sequence — text, speech, stock prices, sensor readings — where order matters. Recurrent networks were built to handle it by carrying a memory across time.</p>
+      <div class="note"><b>About the code here:</b> the PyTorch LSTM example needs <span class="inline">pip install torch</span>; it isn't run in this sandbox but follows the current API. <b>Also note:</b> for most language tasks today, <strong>transformers</strong> (Module 6) have largely replaced RNNs — but understanding RNNs makes transformers far easier to grasp, and they're still used for time series.</p></div>
+
+      <h2>The problem with ordinary networks on sequences</h2>
+      <p>A standard network takes a fixed-size input and treats every input independently. But "the movie was not good" and "the movie was good, not bad" share words yet mean opposite things — <strong>order</strong> carries the meaning. And sequences vary in length. We need a model with <em>memory</em>.</p>
+
+      <h2>RNNs — a loop with memory</h2>
+      <p>A <strong>Recurrent Neural Network</strong> processes a sequence one element at a time, keeping a <strong>hidden state</strong> that summarises everything seen so far. At each step it combines the new input with the previous hidden state to produce an updated state — feeding its own output back as input for the next step.</p>
+      <div class="analogy"><b>Analogy.</b> Reading a sentence word by word. You don't forget the start when you reach the end — you carry a running understanding that each new word updates. The hidden state is that running understanding.</div>
+
+      <h2>The vanishing gradient problem</h2>
+      <p>Plain RNNs struggle with <em>long</em> sequences. During backprop through many time steps, gradients shrink toward zero (or blow up), so the network effectively forgets information from early in the sequence. It can't connect "The cat, which… [50 words]… <em>was</em> hungry" across a long gap.</p>
+
+      <h2>LSTMs and GRUs — gated memory</h2>
+      <p><strong>LSTM</strong> (Long Short-Term Memory) and <strong>GRU</strong> (Gated Recurrent Unit) fix this with <strong>gates</strong> — small learned controllers that decide what to keep, what to forget, and what to output at each step. This lets them hold onto important information across long sequences.</p>
+      <table class="tbl">
+        <tr><th>Gate (LSTM)</th><th>Decides…</th></tr>
+        <tr><td><strong>Forget gate</strong></td><td>What to drop from memory</td></tr>
+        <tr><td><strong>Input gate</strong></td><td>What new information to store</td></tr>
+        <tr><td><strong>Output gate</strong></td><td>What to expose as this step's output</td></tr>
+      </table>
+      <p>GRU is a simpler, faster variant with fewer gates — often just as good. Both are drop-in upgrades over a plain RNN.</p>
+
+      <h2>A small LSTM in PyTorch</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">lstm_example.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python"># requires: pip install torch
+import torch
+import torch.nn as nn
+
+class SequenceClassifier(nn.Module):
+    def __init__(self, input_size, hidden_size, num_classes):
+        super().__init__()
+        self.lstm = nn.LSTM(input_size, hidden_size, batch_first=True)
+        self.fc   = nn.Linear(hidden_size, num_classes)
+
+    def forward(self, x):                  # x shape: (batch, seq_len, input_size)
+        out, (h_n, c_n) = self.lstm(x)     # out: outputs at every time step
+        last = out[:, -1, :]               # take the LAST time step's output
+        return self.fc(last)               # classify from the final summary
+
+model = SequenceClassifier(input_size=10, hidden_size=32, num_classes=2)
+dummy = torch.randn(16, 5, 10)             # 16 sequences, length 5, 10 features each
+print(model(dummy).shape)                  # torch.Size([16, 2])</code></pre>
+      </div>
+      <p>The LSTM reads the sequence and hands its final hidden state to a dense layer for the prediction. The training loop is the same five steps as always — only the layer type changed.</p>
+
+      <h2>What RNNs/LSTMs are used for</h2>
+      <ul>
+        <li><strong>Time series</strong> — forecasting demand, prices, sensor data (still common here).</li>
+        <li><strong>Sequence labelling</strong> — tagging each word, speech recognition.</li>
+        <li><strong>Older NLP</strong> — translation and text generation, before transformers took over (Module 6).</li>
+      </ul>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>RNNs process sequences step by step, carrying a <strong>hidden state</strong> (memory) forward.</li>
+          <li>Plain RNNs suffer the <strong>vanishing gradient</strong> problem and forget long-range context.</li>
+          <li><strong>LSTMs/GRUs</strong> use <strong>gates</strong> to keep important information over long sequences.</li>
+          <li>Still strong for <strong>time series</strong>; for language, <strong>transformers</strong> have largely replaced them.</li>
+          <li>The training loop is unchanged — only the layer (<span class="inline">nn.LSTM</span>) differs.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Why can't a standard network handle variable-length, order-dependent data well?</li>
+          <li>What does an RNN's hidden state represent?</li>
+          <li>What problem do LSTMs solve, and how (in one word)?</li>
+          <li>For modern language tasks, what has largely replaced RNNs?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="5-6-rnn.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Linear &amp; logistic regression · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 4 · Classical ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 4 · Lesson 1</span>
+      <h1>Linear &amp; logistic regression</h1>
+      <p class="lead">The two simplest, most important models in all of ML. Linear regression predicts numbers; logistic regression predicts categories. Master these and everything else is a variation.</p>
+      <div class="note"><b>All code here runs offline</b> using datasets bundled inside scikit-learn — no internet or downloads needed. Every snippet below was run and verified before publishing.</div>
+
+      <h2>Part 1 — Linear regression (predicting a number)</h2>
+      <p>Linear regression fits the best straight line (or flat plane in many dimensions) through your data. It assumes the target is roughly a weighted sum of the features:</p>
+      <p style="text-align:center"><span class="inline">prediction = w₁·feature₁ + w₂·feature₂ + … + b</span></p>
+      <p>Training finds the weights <span class="inline">w</span> and bias <span class="inline">b</span> that minimise the squared error between predictions and reality — using gradient descent (Lesson 2.5) or a direct formula.</p>
+
+      <h3>Mini-project: predict diabetes progression</h3>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">project_linear.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">import numpy as np
+from sklearn.datasets import load_diabetes
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+
+# 1. Data: 10 health measurements -> a score of disease progression
+data = load_diabetes(as_frame=True)
+X, y = data.data, data.target
+
+# 2. Split
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# 3. Train
+model = LinearRegression()
+model.fit(X_train, y_train)
+
+# 4. Evaluate
+pred = model.predict(X_test)
+print("RMSE:", round(np.sqrt(mean_squared_error(y_test, pred)), 2))   # ~53.85
+print("R2  :", round(r2_score(y_test, pred), 3))                      # ~0.453
+
+# 5. Interpret: which features push the prediction up or down?
+for name, w in sorted(zip(X.columns, model.coef_), key=lambda t: -abs(t[1])):
+    print(f"{name:>8}: {w:8.1f}")</code></pre>
+      </div>
+      <p><strong>What you should see:</strong> RMSE ≈ 53.85 and R² ≈ 0.453 (the model explains about 45% of the variation). The coefficients tell a story — a large positive weight means "more of this feature → higher predicted progression."</p>
+      <div class="note"><b>Reading R²:</b> 1.0 is perfect, 0 means no better than guessing the average. 0.45 is modest — honest for this hard medical dataset. Don't expect 0.99 on real problems; that usually signals leakage.</div>
+
+      <h2>Part 2 — Logistic regression (predicting a category)</h2>
+      <p>Despite the name, logistic regression is a <strong>classifier</strong>. It computes a weighted sum like linear regression, then squashes it through the <strong>sigmoid</strong> function into a probability between 0 and 1:</p>
+      <p style="text-align:center"><span class="inline">probability = sigmoid(w·x + b)</span>, &nbsp; where sigmoid maps any number to (0, 1)</p>
+      <p>If the probability is above 0.5, predict class 1; otherwise class 0. The model learns the boundary that best separates the classes.</p>
+
+      <h3>Mini-project: classify tumours as malignant or benign</h3>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">project_logistic.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, classification_report
+
+# 1. Data: 30 measurements of a tumour -> benign (1) or malignant (0)
+data = load_breast_cancer(as_frame=True)
+X, y = data.data, data.target
+
+# 2. Split (stratify keeps class balance equal in train and test)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y)
+
+# 3. Pipeline: scale, then classify (scaling fit on TRAIN only -> no leakage)
+pipe = Pipeline([
+    ("scaler", StandardScaler()),
+    ("clf", LogisticRegression(max_iter=5000)),
+])
+pipe.fit(X_train, y_train)
+
+# 4. Evaluate
+pred = pipe.predict(X_test)
+print("Accuracy:", round(accuracy_score(y_test, pred), 3))   # ~0.982
+print(classification_report(y_test, pred))
+
+# 5. Probabilities, not just labels
+print("First 3 predicted probabilities (malignant, benign):")
+print(pipe.predict_proba(X_test[:3]).round(3))</code></pre>
+      </div>
+      <p><strong>What you should see:</strong> accuracy ≈ 0.98. The <span class="inline">classification_report</span> shows precision and recall per class — vital here, because missing a malignant tumour (low recall) is far worse than a false alarm.</p>
+
+      <h2>When to use these</h2>
+      <ul>
+        <li><strong>Reach for them first</strong> — they're fast, interpretable, and a strong baseline. Always know how a simple model does before trying a complex one.</li>
+        <li><strong>Linear regression</strong> when the target is a continuous number and relationships are roughly linear.</li>
+        <li><strong>Logistic regression</strong> for classification, especially when you want probabilities and interpretability.</li>
+        <li><strong>Both need scaling</strong> (they're gradient-based) and benefit from <strong>regularization</strong> to prevent overfitting (Lesson 4.10).</li>
+      </ul>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Linear regression predicts a <strong>number</strong> via a weighted sum of features.</li>
+          <li>Logistic regression predicts a <strong>category</strong> by squashing that sum through a sigmoid into a probability.</li>
+          <li>Coefficients are interpretable: sign and size show each feature's effect.</li>
+          <li>Use a <strong>Pipeline</strong> with <span class="inline">StandardScaler</span> to scale safely; check <strong>precision/recall</strong>, not just accuracy.</li>
+          <li>These are your baseline — beat them before reaching for anything fancier.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Is logistic regression used for regression or classification? What does the sigmoid do?</li>
+          <li>What does an R² of 0.45 mean in plain words?</li>
+          <li>Why do we wrap the scaler and model in a Pipeline here?</li>
+          <li>Why is recall especially important in the tumour example?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="4-1-regression.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

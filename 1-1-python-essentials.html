@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Python essentials · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 1 · Python for ML</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 1 · Lesson 1</span>
+      <h1>Python essentials</h1>
+      <p class="lead">The minimum Python you need before touching any ML library. Type every snippet into a Jupyter cell or a <span class="inline">.py</span> file and run it.</p>
+
+      <h2>Variables and data types</h2>
+      <p>A <strong>variable</strong> is a name pointing at a value. Python figures out the <em>type</em> automatically — you don't declare it.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">basics.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">name = "Ada"          # str  -> text, in quotes
+age = 36              # int  -> whole number
+height = 1.70         # float -> decimal number
+is_student = False    # bool -> True or False
+
+print(name, age, height, is_student)
+print(type(age))      # &lt;class 'int'&gt;</code></pre>
+      </div>
+      <p>The four core types you'll use constantly: <strong>str</strong> (text), <strong>int</strong> (whole numbers), <strong>float</strong> (decimals), and <strong>bool</strong> (<span class="inline">True</span>/<span class="inline">False</span>).</p>
+
+      <h2>Operators</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">operators.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python"># arithmetic
+print(7 + 2, 7 - 2, 7 * 2, 7 / 2)   # 9 5 14 3.5
+print(7 // 2, 7 % 2, 7 ** 2)        # 3 (floor div)  1 (remainder)  49 (power)
+
+# comparison -> give a bool
+print(5 &gt; 3)      # True
+print(5 == 5)     # True  (== is "equal to", = is assignment)
+print(5 != 6)     # True  (not equal)
+
+# logical
+print(True and False)   # False
+print(True or False)    # True
+print(not True)         # False</code></pre>
+      </div>
+      <div class="note"><b>The classic beginner trap:</b> <span class="inline">=</span> <em>assigns</em> a value; <span class="inline">==</span> <em>compares</em> two values. <span class="inline">x = 5</span> sets x; <span class="inline">x == 5</span> asks "is x equal to 5?"</div>
+
+      <h2>Strings — a little formatting</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">strings.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">first = "Grace"
+last = "Hopper"
+
+# f-strings: put variables straight into text with {curly braces}
+print(f"Hello, {first} {last}!")
+print(f"{first} has {len(first)} letters.")
+
+# handy string methods
+print(last.upper())        # HOPPER
+print("  spaces  ".strip()) # 'spaces'
+print("a,b,c".split(","))   # ['a', 'b', 'c']</code></pre>
+      </div>
+
+      <h2>Control flow: making decisions</h2>
+      <p>Python uses <strong>indentation</strong> (4 spaces) to group code — there are no curly braces. The lines inside an <span class="inline">if</span> are indented under it.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">decisions.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">score = 72
+
+if score &gt;= 90:
+    grade = "A"
+elif score &gt;= 60:
+    grade = "Pass"
+else:
+    grade = "Fail"
+
+print(grade)   # Pass</code></pre>
+      </div>
+
+      <h2>Loops: repeating work</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">loops.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python"># for loop over a range of numbers
+for i in range(5):       # 0, 1, 2, 3, 4
+    print(i)
+
+# for loop over a list of items
+for fruit in ["apple", "banana", "cherry"]:
+    print(fruit)
+
+# while loop: repeat until a condition stops being true
+countdown = 3
+while countdown &gt; 0:
+    print(countdown)
+    countdown = countdown - 1   # shrink it, or the loop never ends
+print("Lift off!")</code></pre>
+      </div>
+      <div class="note"><b>Watch out for infinite loops:</b> a <span class="inline">while</span> loop only stops when its condition becomes false. If you forget to change the variable inside it, it runs forever. (Press <span class="inline">Ctrl + C</span> in the terminal to stop a runaway program.)</div>
+
+      <h2>Putting it together</h2>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">classify_numbers.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python"># Count how many numbers in a list are even vs odd
+numbers = [4, 7, 10, 3, 8, 5, 2]
+even_count = 0
+odd_count = 0
+
+for n in numbers:
+    if n % 2 == 0:     # remainder 0 means even
+        even_count = even_count + 1
+    else:
+        odd_count = odd_count + 1
+
+print(f"Even: {even_count}, Odd: {odd_count}")   # Even: 4, Odd: 3</code></pre>
+      </div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Four core types: <strong>str, int, float, bool</strong>. Python infers them.</li>
+          <li><span class="inline">=</span> assigns; <span class="inline">==</span> compares.</li>
+          <li>Use <strong>f-strings</strong> (<span class="inline">f"...{var}..."</span>) to build readable text.</li>
+          <li>Indentation (4 spaces) defines blocks — there are no braces.</li>
+          <li><span class="inline">if / elif / else</span> for decisions; <span class="inline">for</span> and <span class="inline">while</span> for loops.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>What's the difference between <span class="inline">=</span> and <span class="inline">==</span>?</li>
+          <li>What does <span class="inline">17 % 5</span> evaluate to, and what does <span class="inline">%</span> mean?</li>
+          <li>Write a loop that prints the squares of the numbers 1 to 5.</li>
+          <li>Why might a <span class="inline">while</span> loop run forever, and how do you prevent it?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="1-1-python-essentials.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

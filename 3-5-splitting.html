@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Train/test split &amp; data leakage · AI/ML Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="dot"></span><a href="index.html">AI / ML Guide</a></div>
+    <input class="searchbox" id="search" type="text" placeholder="Search lessons..." />
+    <nav id="sidebar-nav"></nav>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <button class="btn hamb" id="hamb" aria-label="menu">☰</button>
+      <span class="crumbs">Module 3 · Data &amp; preprocessing</span>
+      <span class="sp"></span>
+      <div class="prog"><span id="progtxt">0/0</span><div class="progbar"><div class="progfill" id="progfill"></div></div></div>
+      <button class="btn" id="themebtn" type="button">🌙 Dark</button>
+    </div>
+    <div class="content">
+      <span class="eyebrow">Module 3 · Lesson 5</span>
+      <h1>Train/test split &amp; data leakage</h1>
+      <p class="lead">This is the most important lesson in the whole module. Get it wrong and every score you ever report is a lie — to others and, worse, to yourself.</p>
+
+      <h2>Why we split the data</h2>
+      <p>The goal of ML is to perform well on <strong>new, unseen data</strong> — not on the data it studied. So we hide a portion of the data (the <strong>test set</strong>), train only on the rest (the <strong>training set</strong>), and judge the model on the hidden part.</p>
+      <div class="analogy"><b>Analogy.</b> Studying for an exam with the actual exam questions in front of you guarantees 100% on the practice — and tells you nothing about whether you'll pass the real exam. The test set is the real exam: questions the model has never seen.</div>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">split.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.model_selection import train_test_split
+
+# X = features, y = target
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y,
+    test_size=0.2,      # hold out 20% for testing
+    random_state=42,    # makes the split reproducible
+    stratify=y,         # keep class proportions equal in both sets
+)
+print(len(X_train), len(X_test))</code></pre>
+      </div>
+      <table class="tbl">
+        <tr><th>Argument</th><th>What it does</th></tr>
+        <tr><td><span class="inline">test_size=0.2</span></td><td>20% goes to test, 80% to train (a common default)</td></tr>
+        <tr><td><span class="inline">random_state=42</span></td><td>Fixes the random shuffle so you get the same split every run</td></tr>
+        <tr><td><span class="inline">stratify=y</span></td><td>For classification: keeps the same class balance in train and test (important for imbalanced data)</td></tr>
+      </table>
+
+      <h2>Three-way split and validation</h2>
+      <p>When you tune a model (try different settings), you need a third slice so the test set stays truly untouched until the very end:</p>
+      <ul>
+        <li><strong>Training set</strong> — the model learns from this.</li>
+        <li><strong>Validation set</strong> — used <em>while developing</em> to compare settings and models.</li>
+        <li><strong>Test set</strong> — touched <em>once</em>, at the end, for a final honest score.</li>
+      </ul>
+      <p>The reusable alternative is <strong>cross-validation</strong> (from Module 2's spirit and detailed in Lesson 4.10): rotate the validation slice through the data and average — a far more stable estimate than a single split.</p>
+
+      <h2>Data leakage — the silent killer</h2>
+      <p><strong>Data leakage</strong> is when information that wouldn't be available at prediction time sneaks into training. The result: amazing scores in development that <strong>collapse in the real world</strong>. It's the most common serious mistake in applied ML, and it fools experts too.</p>
+      <table class="tbl">
+        <tr><th>Type of leakage</th><th>What it looks like</th></tr>
+        <tr><td><strong>Preprocessing leakage</strong></td><td>Scaling/imputing using the whole dataset (incl. test) <em>before</em> splitting — the most common form</td></tr>
+        <tr><td><strong>Target leakage</strong></td><td>A feature that's a stand-in for the answer (e.g. "amount_refunded" when predicting "was_refunded")</td></tr>
+        <tr><td><strong>Duplicate leakage</strong></td><td>The same row appears in both train and test, so the model literally memorised the answer</td></tr>
+        <tr><td><strong>Temporal leakage</strong></td><td>Using future information to predict the past (e.g. random splitting time-series data)</td></tr>
+      </table>
+
+      <h3>The classic mistake, shown</h3>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">leakage.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.preprocessing import StandardScaler
+
+# WRONG -- the scaler sees the test data's statistics (leakage!)
+scaler = StandardScaler()
+X_all_scaled = scaler.fit_transform(X)        # fit on EVERYTHING
+X_train, X_test = train_test_split(X_all_scaled, ...)   # too late
+
+# RIGHT -- split first, fit the scaler on TRAIN only
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)       # learn mean/std from train
+X_test  = scaler.transform(X_test)            # apply the SAME transform to test</code></pre>
+      </div>
+      <div class="key"><b>The golden rule:</b> <strong>fit</strong> every transformation (scaler, imputer, encoder) on the <em>training set only</em>, then <strong>transform</strong> the test set with it. The test set must be treated as data you've never seen — because in production, you haven't.</div>
+
+      <h2>Pipelines: leakage-proof by design</h2>
+      <p>Remembering to fit-on-train-only for every step is error-prone. A scikit-learn <strong>Pipeline</strong> bundles preprocessing and the model into one object; when you call <span class="inline">fit</span>, it correctly fits each step on the training data, and during cross-validation it does this <em>within each fold</em> automatically. This is the professional way to prevent leakage.</p>
+      <div class="codebox">
+        <div class="codebar"><span class="fn">pipeline.py</span><span class="sp"></span><button class="copybtn" type="button">Copy</button></div>
+<pre><code class="language-python">from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split, cross_val_score
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+pipe = Pipeline([
+    ("scaler", StandardScaler()),         # step 1: scale
+    ("model", LogisticRegression(max_iter=1000)),  # step 2: classify
+])
+
+pipe.fit(X_train, y_train)                # scaler fit on train only -- automatic
+print("Test accuracy:", round(pipe.score(X_test, y_test), 3))
+
+# cross-validation done correctly (no leakage between folds)
+scores = cross_val_score(pipe, X_train, y_train, cv=5)
+print("CV accuracy: %.3f +/- %.3f" % (scores.mean(), scores.std()))</code></pre>
+      </div>
+
+      <div class="note"><b>How to suspect leakage:</b> if your model scores suspiciously high (99.9% on a hard problem), or development scores are far better than reality, leakage is the prime suspect. "Too good to be true" usually is.</div>
+
+      <div class="key"><b>Key takeaways</b>
+        <ul style="margin:6px 0 0">
+          <li>Split data so you measure performance on <strong>unseen</strong> examples — train vs test.</li>
+          <li>Use <span class="inline">random_state</span> for reproducibility and <span class="inline">stratify=y</span> to preserve class balance.</li>
+          <li>Keep a separate validation set (or use cross-validation) for tuning; touch the test set only once.</li>
+          <li><strong>Data leakage</strong> = info from the future/answer/test reaching training → fake-great scores that collapse.</li>
+          <li>Golden rule: fit transforms on <strong>train only</strong>. Use a <strong>Pipeline</strong> to make this automatic.</li>
+        </ul>
+      </div>
+
+      <div class="quiz"><b>Test yourself</b>
+        <ol style="margin:6px 0 0">
+          <li>Why do we hold out a test set instead of scoring on the training data?</li>
+          <li>What does <span class="inline">stratify=y</span> do, and when does it matter most?</li>
+          <li>Explain the most common form of data leakage and how to avoid it.</li>
+          <li>How does a Pipeline help prevent leakage during cross-validation?</li>
+        </ol>
+      </div>
+
+      <div class="lesson-done"><input id="done-check" data-file="3-5-splitting.html" type="checkbox" /><label for="done-check">Mark this lesson complete</label></div>
+      <div class="pager" id="pager"></div>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
